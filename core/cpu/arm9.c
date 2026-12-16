@@ -1,5 +1,7 @@
 #include "cpu/arm9.h"
 
+#include <stddef.h>
+
 void nds_arm9_reset(nds_arm9_t *arm)
 {
     if (arm == NULL) {

@@ -1,5 +1,7 @@
 #include "cpu/arm7.h"
 
+#include <stddef.h>
+
 void nds_arm7_reset(nds_arm7_t *arm)
 {
     if (arm == NULL) {

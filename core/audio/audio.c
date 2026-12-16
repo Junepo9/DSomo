@@ -1,5 +1,7 @@
 #include "audio/audio.h"
 
+#include <stddef.h>
+
 void nds_audio_init(nds_audio_t *audio)
 {
     if (audio == NULL) {

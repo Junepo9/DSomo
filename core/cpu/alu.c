@@ -1,5 +1,7 @@
 #include "cpu/alu.h"
 
+#include <stddef.h>
+
 uint32_t nds_ror(uint32_t value, unsigned amount)
 {
     amount &= 31u;
