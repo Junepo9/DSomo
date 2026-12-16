@@ -1,6 +1,10 @@
 #ifndef DSOMO_CPU_H
 #define DSOMO_CPU_H
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #include <stdint.h>
 
 struct nds_t;
@@ -70,4 +74,8 @@ int nds_cpu_thumb(const nds_cpu_t *cpu);
 uint32_t nds_cpu_user_reg(const nds_cpu_t *cpu, unsigned reg);
 void nds_cpu_set_user_reg(nds_cpu_t *cpu, unsigned reg, uint32_t value);
 
+
+#ifdef __cplusplus
+}
+#endif
 #endif

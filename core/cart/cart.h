@@ -1,6 +1,10 @@
 #ifndef DSOMO_CART_H
 #define DSOMO_CART_H
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #include <stddef.h>
 #include <stdint.h>
 
@@ -38,4 +42,8 @@ void nds_cart_unload(nds_cart_t *cart);
 int nds_cart_parse_header(const uint8_t *data, size_t size,
                           nds_cart_header_t *header);
 
+
+#ifdef __cplusplus
+}
+#endif
 #endif

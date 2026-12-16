@@ -1,6 +1,10 @@
 #ifndef DSOMO_ARM9_H
 #define DSOMO_ARM9_H
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #include <stdint.h>
 
 #include "cpu/cpu.h"
@@ -14,4 +18,8 @@ typedef struct nds_arm9_t {
 
 void nds_arm9_reset(nds_arm9_t *arm);
 
+
+#ifdef __cplusplus
+}
+#endif
 #endif

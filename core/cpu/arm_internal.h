@@ -1,6 +1,10 @@
 #ifndef DSOMO_ARM_INTERNAL_H
 #define DSOMO_ARM_INTERNAL_H
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #include <stdint.h>
 
 #include "cpu/cpu.h"
@@ -33,4 +37,8 @@ void nds_thumb_mem(struct nds_t *nds, nds_cpu_t *cpu, uint16_t insn,
 void nds_thumb_branch(struct nds_t *nds, nds_cpu_t *cpu, uint16_t insn,
                       uint32_t pc, uint32_t *next_pc, int *handled);
 
+
+#ifdef __cplusplus
+}
+#endif
 #endif

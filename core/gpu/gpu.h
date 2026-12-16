@@ -1,6 +1,10 @@
 #ifndef DSOMO_GPU_H
 #define DSOMO_GPU_H
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #include <stdint.h>
 
 #define NDS_SCREEN_WIDTH      256u
@@ -34,4 +38,8 @@ void nds_gpu_destroy(nds_gpu_t *gpu);
 void nds_gpu_reset(nds_gpu_t *gpu);
 void nds_gpu_end_frame(nds_gpu_t *gpu);
 
+
+#ifdef __cplusplus
+}
+#endif
 #endif

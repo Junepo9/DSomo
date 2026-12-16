@@ -1,6 +1,10 @@
 #ifndef DSOMO_IPC_H
 #define DSOMO_IPC_H
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #include <stdint.h>
 
 struct nds_t;
@@ -24,4 +28,8 @@ void nds_ipc_write_cnt(struct nds_t *nds, int cpu, uint16_t value);
 void nds_ipc_write_send(struct nds_t *nds, int cpu, uint32_t value);
 uint32_t nds_ipc_read_recv(struct nds_t *nds, int cpu);
 
+
+#ifdef __cplusplus
+}
+#endif
 #endif

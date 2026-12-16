@@ -1,6 +1,10 @@
 #ifndef DSOMO_DMA_H
 #define DSOMO_DMA_H
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #include <stdint.h>
 
 struct nds_t;
@@ -26,4 +30,8 @@ void nds_dma_write(struct nds_t *nds, int cpu_id, unsigned channel,
                    unsigned byte_offset);
 void nds_dma_trigger(struct nds_t *nds, int cpu_id, unsigned timing);
 
+
+#ifdef __cplusplus
+}
+#endif
 #endif

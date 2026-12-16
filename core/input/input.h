@@ -1,6 +1,10 @@
 #ifndef DSOMO_INPUT_H
 #define DSOMO_INPUT_H
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #include <stdint.h>
 
 /* Button bit assignments shared by the JNI bridge and the NDS key register. */
@@ -32,4 +36,8 @@ void nds_input_reset(nds_input_t *input);
 void nds_input_set_state(nds_input_t *input, uint32_t keys, uint16_t touch_x,
                          uint16_t touch_y, uint8_t touch_down);
 
+
+#ifdef __cplusplus
+}
+#endif
 #endif

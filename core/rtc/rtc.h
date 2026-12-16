@@ -1,6 +1,10 @@
 #ifndef DSOMO_RTC_H
 #define DSOMO_RTC_H
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #include <stdint.h>
 
 /* Real-time clock state. Register interface and host clock sync: Phase 5. */
@@ -13,4 +17,8 @@ typedef struct nds_rtc_t {
 
 void nds_rtc_reset(nds_rtc_t *rtc);
 
+
+#ifdef __cplusplus
+}
+#endif
 #endif

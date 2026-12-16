@@ -1,6 +1,10 @@
 #ifndef DSOMO_BUS_H
 #define DSOMO_BUS_H
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #include <stddef.h>
 #include <stdint.h>
 
@@ -89,4 +93,8 @@ void nds_bus_phys_write16(struct nds_t *nds, int is_arm9, uint32_t addr,
 void nds_bus_phys_write32(struct nds_t *nds, int is_arm9, uint32_t addr,
                           uint32_t value);
 
+
+#ifdef __cplusplus
+}
+#endif
 #endif

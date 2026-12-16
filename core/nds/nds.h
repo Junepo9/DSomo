@@ -1,6 +1,10 @@
 #ifndef DSOMO_NDS_H
 #define DSOMO_NDS_H
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #include <stddef.h>
 #include <stdint.h>
 
@@ -77,4 +81,8 @@ const uint32_t *nds_get_framebuffer(const nds_t *nds);
 int nds_set_input(nds_t *nds, uint32_t key_mask, uint16_t touch_x,
                   uint16_t touch_y, uint8_t touch_down);
 
+
+#ifdef __cplusplus
+}
+#endif
 #endif

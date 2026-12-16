@@ -1,6 +1,10 @@
 #ifndef DSOMO_BUS_INTERNAL_H
 #define DSOMO_BUS_INTERNAL_H
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #include "bus/bus.h"
 
 struct nds_t;
@@ -13,4 +17,8 @@ uint32_t nds_bus_timer_read(struct nds_t *nds, int arm9, uint32_t off,
 void nds_bus_timer_write(struct nds_t *nds, int arm9, uint32_t off,
                          uint32_t value, unsigned size);
 
+
+#ifdef __cplusplus
+}
+#endif
 #endif

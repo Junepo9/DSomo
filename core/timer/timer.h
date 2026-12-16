@@ -1,6 +1,10 @@
 #ifndef DSOMO_TIMER_H
 #define DSOMO_TIMER_H
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #include <stdint.h>
 
 struct nds_t;
@@ -20,4 +24,8 @@ typedef struct nds_timer_unit_t {
 void nds_timer_reset(nds_timer_unit_t *unit);
 void nds_timer_tick(struct nds_t *nds, int cpu_id, uint32_t cycles);
 
+
+#ifdef __cplusplus
+}
+#endif
 #endif

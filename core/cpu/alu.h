@@ -1,6 +1,10 @@
 #ifndef DSOMO_ALU_H
 #define DSOMO_ALU_H
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #include <stdint.h>
 
 #include "cpu/cpu.h"
@@ -22,4 +26,8 @@ void nds_set_q(nds_cpu_t *cpu);
 int nds_cond_passed(const nds_cpu_t *cpu, unsigned cond);
 uint32_t nds_sign_extend(uint32_t value, unsigned bits);
 
+
+#ifdef __cplusplus
+}
+#endif
 #endif

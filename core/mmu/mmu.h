@@ -1,6 +1,10 @@
 #ifndef DSOMO_MMU_H
 #define DSOMO_MMU_H
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #include <stdint.h>
 
 /*
@@ -23,4 +27,8 @@ uint32_t nds_mmu_cp15_read(const nds_mmu_t *mmu, unsigned op1,
 void nds_mmu_cp15_write(nds_mmu_t *mmu, unsigned op1, unsigned crn,
                         unsigned crm, unsigned op2, uint32_t value);
 
+
+#ifdef __cplusplus
+}
+#endif
 #endif
