@@ -92,8 +92,14 @@ else()
         tests/arm_misc_test.c
         tests/arm_extra_test.c
         tests/arm_ctrl_test.c
+        tests/arm_closeout_mul_test.c
+        tests/arm_closeout_dp_test.c
+        tests/arm_closeout_sys_test.c
+        tests/arm_closeout_mem_test.c
+        tests/arm_closeout_block_test.c
         tests/thumb_test.c
         tests/thumb_extra_test.c
+        tests/thumb_closeout_test.c
         tests/bus_test.c
         tests/peripheral_test.c
         tests/peripheral_extra_test.c

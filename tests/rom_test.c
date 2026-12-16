@@ -126,6 +126,6 @@ static void case_rom_corrupt_rejected(void)
 
 void run_rom_tests(void)
 {
-    INSN_CASE(case_rom_load_access_reset);
-    INSN_CASE(case_rom_corrupt_rejected);
+    SYS_CASE(case_rom_load_access_reset);
+    SYS_CASE(case_rom_corrupt_rejected);
 }

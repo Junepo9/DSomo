@@ -98,6 +98,9 @@ int nds_arm_exec_mem(struct nds_t *nds, nds_cpu_t *cpu, uint32_t insn,
         return 1;
     }
     if ((insn & 0x0C000000u) == 0x04000000u) { /* single transfer */
+        if ((insn & 0x02000010u) == 0x02000010u) {
+            return 0; /* register offset with bit4=1 is undefined */
+        }
         arm_single(nds, cpu, insn, pc);
         return 1;
     }

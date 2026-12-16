@@ -137,8 +137,8 @@ static void case_io_mirrors_and_bus_widths(void)
 
 void run_bus_tests(void)
 {
-    INSN_CASE(case_memory_map_basic);
-    INSN_CASE(case_wram_configs);
-    INSN_CASE(case_tcm_bus);
-    INSN_CASE(case_io_mirrors_and_bus_widths);
+    SYS_CASE(case_memory_map_basic);
+    SYS_CASE(case_wram_configs);
+    SYS_CASE(case_tcm_bus);
+    SYS_CASE(case_io_mirrors_and_bus_widths);
 }

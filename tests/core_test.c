@@ -126,9 +126,15 @@ int main(int argc, char **argv)
     run_arm_misc_tests();
     run_arm_misc_extra_tests();
     run_arm_ctrl_tests();
+    run_arm_closeout_mul_tests();
+    run_arm_closeout_dp_tests();
+    run_arm_closeout_sys_tests();
+    run_arm_closeout_mem_tests();
+    run_arm_closeout_block_tests();
     run_thumb_alu_tests();
     run_thumb_mem_tests();
     run_thumb_extra_tests();
+    run_thumb_closeout_tests();
     run_bus_tests();
     run_peripheral_tests();
     run_peripheral_extra_tests();

@@ -153,7 +153,7 @@ static void case_trace_timing_small_rom(void)
 
 void run_system_tests(void)
 {
-    INSN_CASE(case_scheduler_irq_and_halt);
-    INSN_CASE(case_frame_scheduling_and_vblank);
-    INSN_CASE(case_trace_timing_small_rom);
+    SYS_CASE(case_scheduler_irq_and_halt);
+    SYS_CASE(case_frame_scheduling_and_vblank);
+    SYS_CASE(case_trace_timing_small_rom);
 }

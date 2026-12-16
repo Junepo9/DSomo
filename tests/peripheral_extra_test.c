@@ -84,5 +84,5 @@ static void case_dma_all_channels_and_modes(void)
 
 void run_peripheral_extra_tests(void)
 {
-    INSN_CASE(case_dma_all_channels_and_modes);
+    SYS_CASE(case_dma_all_channels_and_modes);
 }

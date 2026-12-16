@@ -152,9 +152,9 @@ static void case_ipc_fifo(void)
 
 void run_peripheral_tests(void)
 {
-    INSN_CASE(case_irq_registers);
-    INSN_CASE(case_dispstat_vcount_keyinput);
-    INSN_CASE(case_timer_registers_and_tick);
-    INSN_CASE(case_dma_transfer_and_fill);
-    INSN_CASE(case_ipc_fifo);
+    SYS_CASE(case_irq_registers);
+    SYS_CASE(case_dispstat_vcount_keyinput);
+    SYS_CASE(case_timer_registers_and_tick);
+    SYS_CASE(case_dma_transfer_and_fill);
+    SYS_CASE(case_ipc_fifo);
 }

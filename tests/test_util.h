@@ -34,6 +34,12 @@ extern int g_insn_tested;
         }                                                                    \
     } while (0)
 
+/* Non-CPU system/bus/peripheral tests still count checks, not opcode classes. */
+#define SYS_CASE(fn)                                                         \
+    do {                                                                     \
+        fn();                                                                \
+    } while (0)
+
 void t_reset_cpu(int arm9, int thumb, uint32_t pc);
 void t_put32(uint32_t addr, uint32_t value);
 void t_put16(uint32_t addr, uint16_t value);
@@ -55,6 +61,12 @@ void run_peripheral_tests(void);
 void run_peripheral_extra_tests(void);
 void run_rom_tests(void);
 void run_system_tests(void);
+void run_arm_closeout_mul_tests(void);
+void run_arm_closeout_dp_tests(void);
+void run_arm_closeout_sys_tests(void);
+void run_arm_closeout_mem_tests(void);
+void run_arm_closeout_block_tests(void);
+void run_thumb_closeout_tests(void);
 int nds_run_trace_timing(void);
 
 #endif
