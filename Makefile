@@ -47,21 +47,25 @@ TEST_SOURCES := \
 	tests/arm_alu_test.c \
 	tests/arm_mem_test.c \
 	tests/arm_misc_test.c \
+	tests/arm_extra_test.c \
 	tests/arm_ctrl_test.c \
 	tests/thumb_test.c \
+	tests/thumb_extra_test.c \
 	tests/bus_test.c \
 	tests/peripheral_test.c \
+	tests/peripheral_extra_test.c \
 	tests/rom_test.c \
 	tests/system_test.c \
 	tests/trace_test.c
 CORE_OBJECTS := $(patsubst %.c,$(BUILD_DIR)/%.o,$(CORE_SOURCES))
 TEST_OBJECTS := $(patsubst %.c,$(BUILD_DIR)/%.o,$(TEST_SOURCES))
 TEST_BINARY := $(BUILD_DIR)/core_test
+BENCH_BINARY := $(BUILD_DIR)/core_bench
 ASAN_BINARY := build-asan/core_test
 
-.PHONY: all test test-asan clean
+.PHONY: all test test-asan bench clean
 
-all: $(TEST_BINARY)
+all: $(TEST_BINARY) $(BENCH_BINARY)
 
 $(BUILD_DIR)/%.o: %.c
 	@mkdir -p $(dir $@)
@@ -70,8 +74,14 @@ $(BUILD_DIR)/%.o: %.c
 $(TEST_BINARY): $(CORE_OBJECTS) $(TEST_OBJECTS)
 	$(CC) $(CFLAGS) $^ -o $@
 
+$(BENCH_BINARY): $(CORE_OBJECTS) $(BUILD_DIR)/bench/core_bench.o
+	$(CC) $(CFLAGS) $^ -o $@
+
 test: $(TEST_BINARY)
 	./$(TEST_BINARY)
+
+bench: $(BENCH_BINARY)
+	./$(BENCH_BINARY)
 
 test-asan:
 	@mkdir -p build-asan

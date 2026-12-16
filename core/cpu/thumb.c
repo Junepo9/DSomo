@@ -20,11 +20,11 @@ void nds_thumb_exec(struct nds_t *nds, nds_cpu_t *cpu, uint32_t pc,
         return;
     }
 
-    if (top <= 0x3u || (top == 0x4u && (insn & 0x0400u) == 0u)) {
+    if (top <= 0x3u || (top == 0x4u && (insn & 0x0C00u) == 0u)) {
         nds_thumb_alu(nds, cpu, insn, pc, next_pc, &handled);
-    } else if (top == 0x4u) {
+    } else if (top == 0x4u && (insn & 0x0400u) != 0u) {
         nds_thumb_branch(nds, cpu, insn, pc, next_pc, &handled);
-    } else if (top >= 0x5u && top <= 0xAu) {
+    } else if (top == 0x4u || (top >= 0x5u && top <= 0xAu)) {
         nds_thumb_mem(nds, cpu, insn, pc, next_pc, &handled);
     } else if (top == 0xBu) {
         if ((insn & 0xFF00u) == 0xB000u) {

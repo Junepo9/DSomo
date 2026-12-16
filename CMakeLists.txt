@@ -9,6 +9,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 option(DSOMO_BUILD_TESTS "Build the host core_test executable" ON)
+option(DSOMO_BUILD_BENCH "Build the host core_bench executable" ON)
 option(DSOMO_SANITIZE "Enable ASan/UBSan on host builds" OFF)
 
 set(DSOMO_CORE_SOURCES
@@ -82,14 +83,40 @@ if(ANDROID)
     target_compile_definitions(dsomo PRIVATE NDS_LOG_TAG="NDS-Emu")
     target_link_libraries(dsomo PRIVATE dsomo_core GLESv3 EGL log)
 else()
+    set(DSOMO_TEST_SOURCES
+        tests/core_test.c
+        tests/test_util.c
+        tests/arm_alu_test.c
+        tests/arm_mem_test.c
+        tests/arm_misc_test.c
+        tests/arm_extra_test.c
+        tests/arm_ctrl_test.c
+        tests/thumb_test.c
+        tests/thumb_extra_test.c
+        tests/bus_test.c
+        tests/peripheral_test.c
+        tests/peripheral_extra_test.c
+        tests/rom_test.c
+        tests/system_test.c
+        tests/trace_test.c
+    )
     if(DSOMO_BUILD_TESTS)
         enable_testing()
-        add_executable(core_test tests/core_test.c)
+        add_executable(core_test ${DSOMO_TEST_SOURCES})
         target_link_libraries(core_test PRIVATE dsomo_core)
         if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
             target_compile_options(core_test PRIVATE
                 -Wall -Wextra -Wpedantic -Werror)
         endif()
         add_test(NAME core_test COMMAND core_test)
+        add_test(NAME core_trace_timing COMMAND core_test --trace-timing)
+    endif()
+    if(DSOMO_BUILD_BENCH)
+        add_executable(core_bench bench/core_bench.c)
+        target_link_libraries(core_bench PRIVATE dsomo_core)
+        if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+            target_compile_options(core_bench PRIVATE
+                -Wall -Wextra -Wpedantic -Werror)
+        endif()
     endif()
 endif()

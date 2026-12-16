@@ -124,15 +124,18 @@ int main(int argc, char **argv)
     run_arm_alu_tests();
     run_arm_mem_tests();
     run_arm_misc_tests();
+    run_arm_misc_extra_tests();
     run_arm_ctrl_tests();
     run_thumb_alu_tests();
     run_thumb_mem_tests();
+    run_thumb_extra_tests();
     run_bus_tests();
     run_peripheral_tests();
+    run_peripheral_extra_tests();
     run_rom_tests();
     run_system_tests();
     nds_destroy(g_nds);
-    printf("core_test: %d checks, %d/%d instruction groups tested\n",
+    printf("core_test: %d checks, instructions_tested=%d/%d\n",
            g_checks, g_insn_tested, g_insn_total);
     if (g_failures == 0) {
         printf("core_test: %d checks passed\n", g_checks);

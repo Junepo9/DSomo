@@ -43,11 +43,11 @@ static void thumb_high(struct nds_t *nds, nds_cpu_t *cpu, uint16_t insn,
         }
     } else {
         const uint32_t target = cpu->r[rs];
+        if ((insn & 7u) != 0u || (h1 != 0u && cpu->is_v5te == 0u)) {
+            nds_cpu_undefined(cpu, *next_pc);
+            return;
+        }
         if (h1 != 0u) { /* BLX(2), ARMv5T only */
-            if (cpu->is_v5te == 0u || (insn & 7u) != 0u) {
-                nds_cpu_undefined(cpu, *next_pc);
-                return;
-            }
             cpu->r[14] = *next_pc | 1u;
         }
         nds_cpu_set_cpsr(cpu, (cpu->cpsr & ~NDS_PSR_T) |
