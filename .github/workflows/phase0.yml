@@ -1,0 +1,45 @@
+name: Phase 0 CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  host-core-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and run host unit tests
+        run: make test
+      - name: Run ASan/UBSan host tests
+        run: make test-asan
+      - name: Configure and build with CMake
+        run: |
+          cmake -S . -B build-host -DCMAKE_BUILD_TYPE=Debug -DDSOMO_SANITIZE=ON
+          cmake --build build-host
+          ctest --test-dir build-host --output-on-failure
+
+  android-three-abis:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK 34 and NDK r25c
+        run: sdkmanager "platforms;android-34" "build-tools;34.0.0" "ndk;25.2.9519653"
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.5'
+      - name: Build debug APK for arm64-v8a, armeabi-v7a and x86_64
+        run: gradle -p android assembleDebug --no-daemon
+      - name: Verify native libraries for all three ABIs
+        run: |
+          APK_DIR=android/app/build/outputs/apk/debug
+          unzip -l "$APK_DIR"/*.apk | grep -E 'lib/(arm64-v8a|armeabi-v7a|x86_64)/libdsomo\.so'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dsomo-debug-apk
+          path: android/app/build/outputs/apk/debug/*.apk
