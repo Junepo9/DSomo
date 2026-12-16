@@ -89,11 +89,17 @@ toolchain is not on `PATH`.
 ## JNI boundary
 
 `org.dsomo.nds.NdsNative` exposes fixed `extern "C"` entry points:
-`nativeInit`, `nativeLoadRom`, `nativeRunFrame`, `nativeGetFramebuffer`,
-`nativeSetInput`, `nativeReleaseFramebuffer`, `nativeDestroy`, and the GL
-renderer calls `nativeGlInit`, `nativeGlResize`, `nativeGlDrawFrame`,
-`nativeGlShutdown`. Every error-returning entry point returns an `nds_result_t`
-code; no exception crosses JNI.
+`nativeInit`, `nativeLoadRom`, `nativeLoadRomFd`, `nativeRunFrame`,
+`nativeGetFramebuffer`, `nativeSetInput`, `nativeReleaseFramebuffer`,
+`nativeDestroy`, and the GL renderer calls `nativeGlInit`, `nativeGlResize`,
+`nativeGlDrawFrame`, `nativeGlShutdown`. Every error-returning entry point
+returns an `nds_result_t` code; no exception crosses JNI.
+
+SAF ROM loading uses `nativeLoadRomFd(int fd, long size)`, which reads the
+descriptor from offset 0 through the shared `android/jni/fd_io.cpp` helper and
+never accepts a path. The legacy `nativeLoadRom(byte[])` remains as a fallback.
+Any future savestate or BIOS JNI loader must use the same fd+size contract;
+no path-based JNI loader is permitted.
 
 - Emulation runs on a dedicated `nds-emu` thread (`MainActivity`).
 - The core publishes frames into a lock-free double buffer; the GL thread

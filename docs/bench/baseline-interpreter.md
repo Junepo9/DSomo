@@ -18,8 +18,15 @@ Default build flags: `-std=c11 -O2 -g -Wall -Wextra -Wpedantic -Werror`.
 
 ## Host environment
 
-On-device Termux host, Android/aarch64, `clang` 21.1.8 (host default `cc`).
-This is a development baseline, not the Android device target measurement.
+On-device Termux host, Android/aarch64, CPU: ARM Cortex-A53 (MIDR
+`0x410fd034`, part `0xd03`, 4 cores, `AArch64 Processor rev 2`), `clang`
+21.1.8 (`cc` -> clang). This is a development baseline, not the Android
+device target measurement.
+
+Build flags used for this baseline (`make bench`): core and bench compiled
+with `-Icore -std=c11 -O2 -g -Wall -Wextra -Wpedantic -Werror`; linked with
+the host `cc` default linker flags; no architecture-specific `-march` or
+LTO flags. Rebuild with `make clean && make bench`.
 
 ## Results (five consecutive runs)
 
