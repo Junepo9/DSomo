@@ -29,6 +29,7 @@ public final class MainActivity extends Activity {
             return;
         }
         nativeReady = true;
+        Log.i(TAG, "PHASE0_JNI_LOADED");
         surfaceView = new NdsSurfaceView(this);
         setContentView(surfaceView);
     }

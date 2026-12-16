@@ -127,7 +127,7 @@ fi
     -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 \
     -validity 10000 -dname "CN=Android Debug,O=Android,C=US" -noprompt \
     >/dev/null 2>&1
-APK="$BUILD/DSomo-0.0.1-scaffold-debug-arm64.apk"
+APK="$BUILD/DSomo-0.1.0-phase1-debug-arm64.apk"
 "$APKSIGNER" sign --ks "$BUILD/debug.keystore" --ks-pass pass:android \
     --key-pass pass:android --out "$APK" "$UNSIGNED"
 "$APKSIGNER" verify --verbose "$APK"

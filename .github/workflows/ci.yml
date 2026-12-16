@@ -1,4 +1,4 @@
-name: Phase 0 CI
+name: CI
 
 on:
   push:
@@ -13,11 +13,20 @@ jobs:
         run: make test
       - name: Run ASan/UBSan host tests
         run: make test-asan
-      - name: Configure and build with CMake
+      - name: Build and run host interpreter benchmark
+        run: make bench | tee bench-output.txt
+      - name: Trace timing on small ROM
+        run: ./build/core_test --trace-timing
+      - name: Configure, build and test with CMake
         run: |
           cmake -S . -B build-host -DCMAKE_BUILD_TYPE=Debug -DDSOMO_SANITIZE=ON
           cmake --build build-host
           ctest --test-dir build-host --output-on-failure
+          ./build-host/core_bench 100000
+      - uses: actions/upload-artifact@v4
+        with:
+          name: host-bench-output
+          path: bench-output.txt
 
   android-three-abis:
     runs-on: ubuntu-latest
@@ -30,6 +39,14 @@ jobs:
       - uses: android-actions/setup-android@v3
       - name: Install Android SDK 34 and NDK r25c
         run: sdkmanager "platforms;android-34" "build-tools;34.0.0" "ndk;25.2.9519653"
+      - name: Verify real Khronos GLES3 headers in NDK
+        run: |
+          NDK_DIR="${ANDROID_NDK_HOME:-${ANDROID_NDK_ROOT:-$ANDROID_SDK_ROOT/ndk/25.2.9519653}}"
+          HEADER=$(find "$NDK_DIR" -path '*/sysroot/usr/include/GLES3/gl3.h' | head -n 1)
+          test -n "$HEADER"
+          test -f "$HEADER"
+          grep -q 'Khronos' "$HEADER"
+          echo "Using Khronos GLES3 header: $HEADER"
       - uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: '8.5'
@@ -38,8 +55,14 @@ jobs:
       - name: Verify native libraries for all three ABIs
         run: |
           APK_DIR=android/app/build/outputs/apk/debug
-          unzip -l "$APK_DIR"/*.apk | grep -E 'lib/(arm64-v8a|armeabi-v7a|x86_64)/libdsomo\.so'
+          APK=$(ls "$APK_DIR"/*.apk | head -n 1)
+          unzip -l "$APK" | tee apk-contents.txt
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            unzip -l "$APK" | grep -q "lib/$abi/libdsomo.so"
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: dsomo-debug-apk
-          path: android/app/build/outputs/apk/debug/*.apk
+          path: |
+            android/app/build/outputs/apk/debug/*.apk
+            apk-contents.txt

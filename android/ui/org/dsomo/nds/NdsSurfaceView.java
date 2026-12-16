@@ -29,6 +29,9 @@ public final class NdsSurfaceView extends GLSurfaceView {
             final int rc = NdsNative.nativeGlInit();
             ready = rc == 0;
             lastLoggedError = rc;
+            if (ready) {
+                Log.i(TAG, "PHASE0_SURFACE_READY");
+            }
             if (!ready) {
                 Log.e(TAG, "nativeGlInit failed: " + rc);
                 post(new Runnable() {

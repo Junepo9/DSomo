@@ -4,10 +4,12 @@ A from-scratch Nintendo DS emulator for Android, written in C11 (portable
 emulation core) and C++17 (JNI bridge, GL ES 3.0 renderer, Android shell
 integration). No existing emulator code is used.
 
-**Current milestone:** `v0.0.1-scaffold` (Phase 0). The core skeleton, host
-test harness, JNI boundary, GLES3 framebuffer blitter, and Java shell are in
-place. CPU execution, graphics, audio, cartridges, and savestates are delivered
-in Phases 1–6; see [`docs/phase0-report.md`](docs/phase0-report.md).
+**Current milestone:** Phase 1 (`v0.1.0-phase1`): full ARM9/ARM7/Thumb-1
+interpreters, CP15/MMU/TCM state, memory map, cartridge loading, IRQ, timers,
+DMA, IPC FIFO, dual-CPU scheduling and trace-timing mode. 2D/3D rendering,
+audio, dynarec and savestates arrive in later phases; see
+[`docs/phase1-report.md`](docs/phase1-report.md) and the
+[`docs/phase0-report.md`](docs/phase0-report.md) baseline.
 
 ## Layout
 
@@ -40,8 +42,10 @@ scripts/               Local arm64 debug APK fallback build
 ### Host core (Linux / Termux)
 
 ```sh
-make test          # build and run core_test
+make test          # build and run core_test (instruction coverage)
 make test-asan     # ASan + UBSan run (LeakSanitizer enabled on Linux)
+make bench         # host core_bench interpreter MIPS baseline
+./build/core_test --trace-timing   # per-instruction cycle trace on a small ROM
 ```
 
 Or with CMake:
@@ -65,7 +69,8 @@ gradle -p android assembleDebug
 
 `android/app/build.gradle` invokes the root `CMakeLists.txt` via
 `externalNativeBuild` for `arm64-v8a`, `armeabi-v7a`, and `x86_64`. CI in
-`.github/workflows/phase0.yml` runs the host tests and the three-ABI build.
+`.github/workflows/ci.yml` runs the host tests, sanitizers, benchmark, trace
+and the three-ABI build with the NDK Khronos GLES3 headers.
 
 ### Local ARM64 APK fallback
 
@@ -76,7 +81,8 @@ For environments without Gradle/NDK but with Android-targeting Clang, `aapt`,
 ./scripts/build-android-debug.sh
 ```
 
-This builds a signed arm64-v8a debug APK under `android/build-local/`. Set
+This builds a signed arm64-v8a debug APK under `android/build-local/`. See
+[`docs/phase1-smoke.md`](docs/phase1-smoke.md) for the device smoke test. Set
 `ANDROID_JAR` (or `ANDROID_HOME`/`ANDROID_SDK_ROOT`) and `CROSS_PREFIX` if the
 toolchain is not on `PATH`.
 
