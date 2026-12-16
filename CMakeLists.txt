@@ -68,6 +68,7 @@ endif()
 if(ANDROID)
     add_library(dsomo SHARED
         android/jni/nds_jni.cpp
+        android/jni/fd_io.cpp
         android/jni/jni_state.cpp
         android/jni/frame_buffer.cpp
         android/jni/gl_jni.cpp

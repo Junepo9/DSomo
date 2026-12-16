@@ -2,8 +2,10 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <cstdlib>
 
 #include "cart/cart.h"
+#include "fd_io.h"
 #include "jni_state.h"
 #include "nds/nds.h"
 
@@ -39,6 +41,27 @@ Java_org_dsomo_nds_NdsNative_nativeLoadRom(JNIEnv *env, jclass clazz,
     const int rc = nds_jni_load_rom(reinterpret_cast<const uint8_t *>(bytes),
                                     static_cast<size_t>(length));
     env->ReleaseByteArrayElements(rom_data, bytes, JNI_ABORT);
+    return static_cast<jint>(rc);
+}
+
+NDS_JNI_EXPORT jint JNICALL
+Java_org_dsomo_nds_NdsNative_nativeLoadRomFd(JNIEnv *env, jclass clazz,
+                                             jint fd, jlong size)
+{
+    (void)env;
+    (void)clazz;
+    if (size <= 0) {
+        return NDS_ERR_INVALID_ARG;
+    }
+    uint8_t *data = nullptr;
+    int rc = dsomo_read_fd(static_cast<int>(fd),
+                           static_cast<uint64_t>(size),
+                           static_cast<size_t>(NDS_MAX_ROM_SIZE), &data);
+    if (rc != NDS_OK) {
+        return static_cast<jint>(rc);
+    }
+    rc = nds_jni_load_rom(data, static_cast<size_t>(size));
+    std::free(data);
     return static_cast<jint>(rc);
 }
 

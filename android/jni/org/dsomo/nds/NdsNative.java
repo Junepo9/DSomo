@@ -11,7 +11,15 @@ public final class NdsNative {
 
     public static native int nativeInit();
 
+    /** Legacy/fallback byte-array loader; SAF uses nativeLoadRomFd. */
     public static native int nativeLoadRom(byte[] romData);
+
+    /**
+     * Load a ROM from a Storage Access Framework file descriptor. `fd` is an
+     * owned/open descriptor from ContentResolver/ParcelFileDescriptor and
+     * `size` is its byte length. No path-based JNI loader exists.
+     */
+    public static native int nativeLoadRomFd(int fd, long size);
 
     public static native int nativeRunFrame();
 
