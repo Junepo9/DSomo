@@ -45,7 +45,7 @@ typedef struct nds_t {
     nds_bios_t bios;
 } nds_t;
 
-/* Allocate a zeroed context and initialise all Phase 0 resources. */
+/* Allocate a zeroed context and initialise all core resources. */
 nds_t *nds_create(void);
 
 /* Shut down resources and release a context returned by nds_create(). */
@@ -59,9 +59,8 @@ void nds_shutdown(nds_t *nds);
 void nds_reset(nds_t *nds);
 
 /*
- * Load an NDS ROM image from a caller-owned, immutable buffer.
- * Phase 0 validates arguments only and returns NDS_ERR_NOT_IMPLEMENTED;
- * header parsing and execution arrive in Phase 1.
+ * Load an NDS ROM image from a caller-owned, immutable buffer. The core keeps
+ * its own copy, parses the cartridge header and maps the image at 0x08000000.
  */
 int nds_load_rom(nds_t *nds, const uint8_t *rom_data, size_t rom_size);
 

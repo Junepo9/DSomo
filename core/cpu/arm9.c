@@ -1,12 +1,11 @@
 #include "cpu/arm9.h"
 
-#include <string.h>
-
-void nds_arm9_reset(nds_arm9_t *cpu)
+void nds_arm9_reset(nds_arm9_t *arm)
 {
-    if (cpu == NULL) {
+    if (arm == NULL) {
         return;
     }
-    memset(cpu, 0, sizeof(*cpu));
-    nds_mmu_reset(&cpu->mmu);
+    nds_mmu_reset(&arm->mmu);
+    arm->cpu.mmu = &arm->mmu;
+    nds_cpu_reset(&arm->cpu, NDS_CPU_ARM9, 1u, 0xFFFF0000u);
 }

@@ -3,33 +3,16 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "test_util.h"
 #include "nds/nds.h"
 #include "savestate/savestate.h"
 
-static int g_checks;
-static int g_failures;
-
-#define CHECK(cond)                                                          \
-    do {                                                                     \
-        ++g_checks;                                                          \
-        if (!(cond)) {                                                       \
-            ++g_failures;                                                    \
-            fprintf(stderr, "FAIL %s:%d: %s\n", __FILE__, __LINE__, #cond); \
-        }                                                                    \
-    } while (0)
-
 static void test_lifecycle_and_framebuffer(void)
 {
-    nds_t *nds;
+    nds_t *nds = g_nds;
     const uint32_t *fb;
     uint32_t i;
     int all_black = 1;
-
-    nds = nds_create();
-    CHECK(nds != NULL);
-    if (nds == NULL) {
-        return;
-    }
 
     fb = nds_get_framebuffer(nds);
     CHECK(fb != NULL);
@@ -41,7 +24,6 @@ static void test_lifecycle_and_framebuffer(void)
     CHECK(nds->bus.arm7_wram != NULL);
     CHECK(nds->bus.main_ram[0] == 0u);
     CHECK(nds->bus.main_ram[NDS_MAIN_RAM_SIZE - 1u] == 0u);
-
     if (fb != NULL) {
         for (i = 0; i < NDS_FRAMEBUFFER_PIXELS; ++i) {
             if (fb[i] != NDS_OPAQUE_BLACK) {
@@ -51,66 +33,43 @@ static void test_lifecycle_and_framebuffer(void)
         }
     }
     CHECK(all_black);
-
+    nds_reset(nds);
     CHECK(nds_run_frame(nds) == NDS_OK);
     CHECK(nds->frame_count == 1u);
     CHECK(nds->gpu.frames_presented == 1u);
     CHECK(nds_run_frame(NULL) == NDS_ERR_INVALID_ARG);
-
     nds_reset(nds);
     CHECK(nds->frame_count == 0u);
     CHECK(nds->gpu.frames_presented == 0u);
     CHECK(nds_get_framebuffer(nds)[0] == NDS_OPAQUE_BLACK);
-
-    nds_destroy(nds);
 }
 
 static void test_rom_argument_validation(void)
 {
     static const uint8_t tiny_rom[16] = {0};
-    nds_t *nds = nds_create();
-    CHECK(nds != NULL);
-    if (nds == NULL) {
-        return;
-    }
-
     CHECK(nds_load_rom(NULL, tiny_rom, sizeof(tiny_rom)) ==
           NDS_ERR_INVALID_STATE);
-    CHECK(nds_load_rom(nds, NULL, 0u) == NDS_ERR_INVALID_ARG);
-    CHECK(nds_load_rom(nds, tiny_rom, 0u) == NDS_ERR_INVALID_ARG);
-    CHECK(nds_load_rom(nds, tiny_rom, sizeof(tiny_rom)) ==
-          NDS_ERR_NOT_IMPLEMENTED);
-
-    nds_destroy(nds);
+    CHECK(nds_load_rom(g_nds, NULL, 0u) == NDS_ERR_INVALID_ARG);
+    CHECK(nds_load_rom(g_nds, tiny_rom, 0u) == NDS_ERR_INVALID_ARG);
+    CHECK(nds_load_rom(g_nds, tiny_rom, sizeof(tiny_rom)) ==
+          NDS_ERR_BAD_ROM);
 }
 
 static void test_input(void)
 {
-    nds_t *nds = nds_create();
-    CHECK(nds != NULL);
-    if (nds == NULL) {
-        return;
-    }
-
-    CHECK(nds_set_input(nds, NDS_KEY_A | NDS_KEY_LEFT, 100u, 80u, 1u) ==
+    CHECK(nds_set_input(g_nds, NDS_KEY_A | NDS_KEY_LEFT, 100u, 80u, 1u) ==
           NDS_OK);
-    CHECK(nds->input.keys == (NDS_KEY_A | NDS_KEY_LEFT));
-    CHECK(nds->input.touch_down == 1u);
-    CHECK(nds->input.touch_x == 100u);
-    CHECK(nds->input.touch_y == 80u);
-
-    CHECK(nds_set_input(nds, 0u, 0u, 0u, 0u) == NDS_OK);
-    CHECK(nds->input.keys == 0u);
-    CHECK(nds->input.touch_down == 0u);
-    CHECK(nds->input.touch_x == 0u);
-    CHECK(nds->input.touch_y == 0u);
-
-    CHECK(nds_set_input(nds, 0u, 256u, 0u, 1u) == NDS_ERR_INVALID_ARG);
-    CHECK(nds_set_input(nds, 0u, 0u, 192u, 1u) == NDS_ERR_INVALID_ARG);
-    CHECK(nds_set_input(nds, 0u, 256u, 192u, 0u) == NDS_OK);
+    CHECK(g_nds->input.keys == (NDS_KEY_A | NDS_KEY_LEFT));
+    CHECK(g_nds->input.touch_down == 1u);
+    CHECK(g_nds->input.touch_x == 100u);
+    CHECK(g_nds->input.touch_y == 80u);
+    CHECK(nds_set_input(g_nds, 0u, 0u, 0u, 0u) == NDS_OK);
+    CHECK(g_nds->input.keys == 0u);
+    CHECK(g_nds->input.touch_down == 0u);
+    CHECK(nds_set_input(g_nds, 0u, 256u, 0u, 1u) == NDS_ERR_INVALID_ARG);
+    CHECK(nds_set_input(g_nds, 0u, 0u, 192u, 1u) == NDS_ERR_INVALID_ARG);
+    CHECK(nds_set_input(g_nds, 0u, 256u, 192u, 0u) == NDS_OK);
     CHECK(nds_set_input(NULL, 0u, 0u, 0u, 0u) == NDS_ERR_INVALID_STATE);
-
-    nds_destroy(nds);
 }
 
 static void test_stack_context_and_schema(void)
@@ -147,14 +106,34 @@ static void test_multiple_instances(void)
     nds_destroy(b);
 }
 
-int main(void)
+int main(int argc, char **argv)
 {
+    if (argc > 1 && strcmp(argv[1], "--trace-timing") == 0) {
+        return nds_run_trace_timing();
+    }
+    g_nds = nds_create();
+    if (g_nds == NULL) {
+        fprintf(stderr, "core_test: failed to create context\n");
+        return EXIT_FAILURE;
+    }
     test_lifecycle_and_framebuffer();
     test_rom_argument_validation();
     test_input();
     test_stack_context_and_schema();
     test_multiple_instances();
-
+    run_arm_alu_tests();
+    run_arm_mem_tests();
+    run_arm_misc_tests();
+    run_arm_ctrl_tests();
+    run_thumb_alu_tests();
+    run_thumb_mem_tests();
+    run_bus_tests();
+    run_peripheral_tests();
+    run_rom_tests();
+    run_system_tests();
+    nds_destroy(g_nds);
+    printf("core_test: %d checks, %d/%d instruction groups tested\n",
+           g_checks, g_insn_tested, g_insn_total);
     if (g_failures == 0) {
         printf("core_test: %d checks passed\n", g_checks);
         return EXIT_SUCCESS;

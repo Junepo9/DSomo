@@ -3,7 +3,31 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define NDS_CONTEXT_MAGIC UINT32_C(0x44534F4D) /* "DSOM" */
+#include "dma/dma.h"
+#include "nds/nds_internal.h"
+#include "nds/scheduler.h"
+
+void nds_scheduler_before_instruction(struct nds_t *nds, nds_cpu_t *cpu)
+{
+    (void)nds;
+    (void)cpu;
+}
+
+void nds_scheduler_after_instruction(struct nds_t *nds, nds_cpu_t *cpu)
+{
+    if (nds == NULL || cpu == NULL) {
+        return;
+    }
+    nds_timer_tick(nds, cpu->cpu_id, cpu->last_cycles);
+}
+
+void nds_scheduler_raise_irq(struct nds_t *nds, int is_arm9, uint32_t bit)
+{
+    if (nds == NULL) {
+        return;
+    }
+    nds_irq_raise(&nds->bus.irq[is_arm9 != 0 ? 0 : 1], bit);
+}
 
 int nds_init(nds_t *nds)
 {
@@ -11,7 +35,6 @@ int nds_init(nds_t *nds)
         return NDS_ERR_INVALID_ARG;
     }
     memset(nds, 0, sizeof(*nds));
-
     if (nds_gpu_init(&nds->gpu) != 0) {
         return NDS_ERR_OUT_OF_MEMORY;
     }
@@ -19,15 +42,14 @@ int nds_init(nds_t *nds)
         nds_gpu_destroy(&nds->gpu);
         return NDS_ERR_OUT_OF_MEMORY;
     }
-
+    nds_cart_reset(&nds->cart);
     nds_arm9_reset(&nds->arm9);
     nds_arm7_reset(&nds->arm7);
     nds_audio_init(&nds->audio);
-    nds_cart_reset(&nds->cart);
     nds_input_reset(&nds->input);
     nds_rtc_reset(&nds->rtc);
     nds_bios_reset(&nds->bios);
-    nds->frame_count = 0;
+    nds->frame_count = 0u;
     nds->magic = NDS_CONTEXT_MAGIC;
     return NDS_OK;
 }
@@ -37,6 +59,7 @@ void nds_shutdown(nds_t *nds)
     if (nds == NULL || nds->magic != NDS_CONTEXT_MAGIC) {
         return;
     }
+    nds_cart_unload(&nds->cart);
     nds_bus_destroy(&nds->bus);
     nds_gpu_destroy(&nds->gpu);
     memset(nds, 0, sizeof(*nds));
@@ -78,34 +101,33 @@ void nds_reset(nds_t *nds)
     nds_input_reset(&nds->input);
     nds_rtc_reset(&nds->rtc);
     nds_bios_reset(&nds->bios);
-    nds->frame_count = 0;
+    nds->frame_count = 0u;
 }
 
 int nds_load_rom(nds_t *nds, const uint8_t *rom_data, size_t rom_size)
 {
+    nds_cart_header_t header;
+    uint8_t *copy;
+
     if (nds == NULL || nds->magic != NDS_CONTEXT_MAGIC) {
         return NDS_ERR_INVALID_STATE;
     }
-    if (rom_data == NULL || rom_size == 0) {
+    if (rom_data == NULL || rom_size == 0u) {
         return NDS_ERR_INVALID_ARG;
     }
-    if (rom_size > (size_t)NDS_MAX_ROM_SIZE) {
+    if (nds_cart_parse_header(rom_data, rom_size, &header) != 0) {
         return NDS_ERR_BAD_ROM;
     }
-    return NDS_ERR_NOT_IMPLEMENTED;
-}
-
-int nds_run_frame(nds_t *nds)
-{
-    if (nds == NULL || nds->magic != NDS_CONTEXT_MAGIC) {
-        return NDS_ERR_INVALID_ARG;
+    copy = (uint8_t *)malloc(rom_size);
+    if (copy == NULL) {
+        return NDS_ERR_OUT_OF_MEMORY;
     }
-    /*
-     * Phase 0 presents the cleared framebuffer. The dual-CPU scheduler and
-     * scanline callbacks are connected here in Phase 1/2.
-     */
-    nds_gpu_end_frame(&nds->gpu);
-    ++nds->frame_count;
+    memcpy(copy, rom_data, rom_size);
+    free(nds->cart.rom);
+    nds->cart.rom = copy;
+    nds->cart.rom_size = rom_size;
+    nds->cart.header = header;
+    nds->cart.loaded = 1u;
     return NDS_OK;
 }
 

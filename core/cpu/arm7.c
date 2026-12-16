@@ -1,11 +1,10 @@
 #include "cpu/arm7.h"
 
-#include <string.h>
-
-void nds_arm7_reset(nds_arm7_t *cpu)
+void nds_arm7_reset(nds_arm7_t *arm)
 {
-    if (cpu == NULL) {
+    if (arm == NULL) {
         return;
     }
-    memset(cpu, 0, sizeof(*cpu));
+    arm->cpu.mmu = NULL;
+    nds_cpu_reset(&arm->cpu, NDS_CPU_ARM7, 0u, 0u);
 }

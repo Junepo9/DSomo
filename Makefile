@@ -5,10 +5,34 @@ BUILD_DIR ?= build
 
 CORE_SOURCES := \
 	core/nds/nds.c \
+	core/nds/nds_frame.c \
+	core/cpu/cpu.c \
+	core/cpu/cpu_step.c \
+	core/cpu/alu.c \
+	core/cpu/arm.c \
+	core/cpu/arm_alu.c \
+	core/cpu/arm_block.c \
+	core/cpu/arm_cp15.c \
+	core/cpu/arm_extra.c \
+	core/cpu/arm_mem.c \
+	core/cpu/arm_mul.c \
+	core/cpu/arm_psr.c \
 	core/cpu/arm9.c \
 	core/cpu/arm7.c \
+	core/cpu/thumb.c \
+	core/cpu/thumb_alu.c \
+	core/cpu/thumb_branch.c \
+	core/cpu/thumb_mem.c \
 	core/mmu/mmu.c \
 	core/bus/bus.c \
+	core/bus/bus_map.c \
+	core/bus/bus_phys.c \
+	core/bus/bus_io.c \
+	core/bus/bus_timer_io.c \
+	core/irq/irq.c \
+	core/timer/timer.c \
+	core/dma/dma.c \
+	core/ipc/ipc.c \
 	core/gpu/gpu.c \
 	core/audio/audio.c \
 	core/cart/cart.c \
@@ -17,7 +41,19 @@ CORE_SOURCES := \
 	core/bios/bios.c \
 	core/savestate/savestate.c
 
-TEST_SOURCES := tests/core_test.c
+TEST_SOURCES := \
+	tests/core_test.c \
+	tests/test_util.c \
+	tests/arm_alu_test.c \
+	tests/arm_mem_test.c \
+	tests/arm_misc_test.c \
+	tests/arm_ctrl_test.c \
+	tests/thumb_test.c \
+	tests/bus_test.c \
+	tests/peripheral_test.c \
+	tests/rom_test.c \
+	tests/system_test.c \
+	tests/trace_test.c
 CORE_OBJECTS := $(patsubst %.c,$(BUILD_DIR)/%.o,$(CORE_SOURCES))
 TEST_OBJECTS := $(patsubst %.c,$(BUILD_DIR)/%.o,$(TEST_SOURCES))
 TEST_BINARY := $(BUILD_DIR)/core_test
