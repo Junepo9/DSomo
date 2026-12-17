@@ -10,6 +10,7 @@ extern "C" {
 #define NDS_SPU_CHANNELS      16u
 #define NDS_SPU_SAMPLE_RATE   32768u
 #define NDS_SPU_OUTPUT_RATE   48000u
+#define NDS_AUDIO_FRAMES_PER_VIDEO_FRAME 800u
 #define NDS_AUDIO_IO_BASE     0x400u
 #define NDS_AUDIO_IO_END      0x540u
 

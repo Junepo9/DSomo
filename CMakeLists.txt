@@ -87,15 +87,20 @@ if(ANDROID)
         android/jni/gl_jni.cpp
         android/gl/gl_renderer.cpp
         android/input/input_queue.cpp
+        android/audio/audio_ring.cpp
+        android/audio/audio_output.cpp
+        android/audio/audio_output_aaudio.cpp
+        android/audio/audio_output_opensl.cpp
     )
     target_include_directories(dsomo PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/android/jni
         ${CMAKE_CURRENT_SOURCE_DIR}/android/gl
-        ${CMAKE_CURRENT_SOURCE_DIR}/android/input)
+        ${CMAKE_CURRENT_SOURCE_DIR}/android/input
+        ${CMAKE_CURRENT_SOURCE_DIR}/android/audio)
     target_compile_options(dsomo PRIVATE
         -Wall -Wextra -Werror -fno-exceptions -fno-rtti -fvisibility=hidden)
     target_compile_definitions(dsomo PRIVATE NDS_LOG_TAG="NDS-Emu")
-    target_link_libraries(dsomo PRIVATE dsomo_core GLESv3 EGL log)
+    target_link_libraries(dsomo PRIVATE dsomo_core GLESv3 EGL log aaudio OpenSLES)
 else()
     set(DSOMO_TEST_SOURCES
         tests/core_test.c
@@ -135,6 +140,19 @@ else()
         endif()
         add_test(NAME core_test COMMAND core_test)
         add_test(NAME core_trace_timing COMMAND core_test --trace-timing)
+        add_executable(dsomo_queue_test
+            tests/android_queues_test.cpp
+            android/audio/audio_ring.cpp
+            android/input/input_queue.cpp
+        )
+        target_include_directories(dsomo_queue_test PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/android/audio
+            ${CMAKE_CURRENT_SOURCE_DIR}/android/input)
+        if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+            target_compile_options(dsomo_queue_test PRIVATE
+                -Wall -Wextra -Wpedantic -Werror)
+        endif()
+        add_test(NAME dsomo_queue_test COMMAND dsomo_queue_test)
     endif()
     if(DSOMO_BUILD_BENCH)
         add_executable(core_bench bench/core_bench.c)

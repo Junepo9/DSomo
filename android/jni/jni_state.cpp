@@ -4,6 +4,8 @@
 #include <cstdlib>
 #include <new>
 
+#include "audio/audio.h"
+#include "audio_output.h"
 #include "frame_buffer.h"
 #include "input_queue.h"
 #include "nds/nds.h"
@@ -15,11 +17,18 @@ struct JniState {
     nds_t *core;
     dsomo::FrameDoubleBuffer framebuffer;
     dsomo::InputQueue input_queue;
+    dsomo::AudioRing audio_ring;
+    dsomo::AudioOutput audio_output;
 
-    JniState() noexcept : core(nullptr), framebuffer(), input_queue() {}
+    JniState() noexcept
+        : core(nullptr), framebuffer(), input_queue(), audio_ring(),
+          audio_output()
+    {
+    }
 
     ~JniState() noexcept
     {
+        audio_output.stop();
         nds_destroy(core);
         core = nullptr;
     }
@@ -75,6 +84,9 @@ int nds_jni_init() noexcept
         destroyState(state);
         return NDS_ERR_OUT_OF_MEMORY;
     }
+    if (!state->audio_output.start(&state->audio_ring)) {
+        NDS_LOGW("no Android audio backend available; running silent");
+    }
     JniState *expected = nullptr;
     if (!g_state.compare_exchange_strong(expected, state,
                                          std::memory_order_release,
@@ -120,6 +132,13 @@ int nds_jni_run_frame() noexcept
     const int rc = nds_run_frame(state->core);
     if (rc != NDS_OK) {
         return rc;
+    }
+    {
+        int16_t pcm[NDS_AUDIO_FRAMES_PER_VIDEO_FRAME * 2u];
+        nds_audio_mix_48k(&state->core->audio, state->core->bus.main_ram, pcm,
+                          NDS_AUDIO_FRAMES_PER_VIDEO_FRAME);
+        (void)state->audio_ring.write(pcm,
+                                      NDS_AUDIO_FRAMES_PER_VIDEO_FRAME);
     }
     const uint32_t *frame = nds_get_framebuffer(state->core);
     if (!state->framebuffer.publish(frame)) {
