@@ -3,6 +3,7 @@ package org.dsomo.nds;
 import android.app.Activity;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.KeyEvent;
 import android.widget.Toast;
 
 /**
@@ -47,10 +48,27 @@ public final class MainActivity extends Activity {
     @Override
     protected void onPause() {
         stopEmulation();
+        NdsInput.reset();
         if (surfaceView != null) {
             surfaceView.onPause();
         }
         super.onPause();
+    }
+
+    @Override
+    public boolean onKeyDown(int keyCode, KeyEvent event) {
+        if (NdsInput.onKeyEvent(event)) {
+            return true;
+        }
+        return super.onKeyDown(keyCode, event);
+    }
+
+    @Override
+    public boolean onKeyUp(int keyCode, KeyEvent event) {
+        if (NdsInput.onKeyEvent(event)) {
+            return true;
+        }
+        return super.onKeyUp(keyCode, event);
     }
 
     @Override
