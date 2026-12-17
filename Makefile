@@ -43,6 +43,10 @@ CORE_SOURCES := \
 	core/gpu/gpu_compose.c \
 	core/gpu/gpu_render.c \
 	core/audio/audio.c \
+	core/audio/audio_io.c \
+	core/audio/audio_adpcm.c \
+	core/audio/audio_mix.c \
+	core/audio/audio_resample.c \
 	core/cart/cart.c \
 	core/input/input.c \
 	core/rtc/rtc.c \
@@ -70,6 +74,7 @@ TEST_SOURCES := \
 	tests/peripheral_test.c \
 	tests/peripheral_extra_test.c \
 	tests/rom_test.c \
+	tests/audio_test.c \
 	tests/gpu_bg_test.c \
 	tests/gpu_obj_test.c \
 	tests/system_test.c \

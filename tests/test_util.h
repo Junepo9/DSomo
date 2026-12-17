@@ -60,6 +60,7 @@ void run_bus_tests(void);
 void run_mmu_tests(void);
 void run_peripheral_tests(void);
 void run_peripheral_extra_tests(void);
+void run_audio_tests(void);
 void run_gpu_bg_tests(void);
 void run_gpu_obj_tests(void);
 void run_rom_tests(void);

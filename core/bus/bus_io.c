@@ -1,6 +1,8 @@
 #include "bus/bus.h"
 
 #include "bus/bus_internal.h"
+
+#include "audio/audio.h"
 #include "cpu/cpu.h"
 #include "gpu/gpu.h"
 #include "input/input.h"
@@ -150,6 +152,9 @@ uint32_t nds_bus_io_read(struct nds_t *nds, int is_arm9, uint32_t off,
     if (nds_gpu_handles_io(off) != 0) {
         return nds_gpu_io_read(&nds->gpu, off, size);
     }
+    if (nds_audio_handles_io(off) != 0) {
+        return nds_audio_io_read(&nds->audio, off, size);
+    }
     if (off >= 0x100u && off < 0x110u) {
         return nds_bus_timer_read(nds, is_arm9, off, size);
     }
@@ -171,6 +176,10 @@ void nds_bus_io_write(struct nds_t *nds, int is_arm9, uint32_t off,
 
     if (nds_gpu_handles_io(off) != 0) {
         nds_gpu_io_write(&nds->gpu, off, value, size);
+        return;
+    }
+    if (nds_audio_handles_io(off) != 0) {
+        nds_audio_io_write(&nds->audio, off, value, size);
         return;
     }
     if (off >= 0x100u && off < 0x110u) {
