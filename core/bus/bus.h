@@ -9,6 +9,7 @@ extern "C" {
 #include <stdint.h>
 
 #include "dma/dma.h"
+#include "input/input.h"
 #include "ipc/ipc.h"
 #include "irq/irq.h"
 #include "timer/timer.h"
@@ -50,6 +51,7 @@ typedef struct nds_bus_t {
     uint16_t dispstat[2];
     uint16_t vcount;
     uint16_t keycnt[2];
+    nds_touch_spi_t touch_spi;
     uint16_t powcnt1;
     uint16_t powcnt2;
     uint32_t math[16];

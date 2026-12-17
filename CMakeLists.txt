@@ -58,6 +58,7 @@ set(DSOMO_CORE_SOURCES
     core/audio/audio_resample.c
     core/cart/cart.c
     core/input/input.c
+    core/input/touch_spi.c
     core/rtc/rtc.c
     core/bios/bios.c
     core/savestate/savestate.c
@@ -117,6 +118,7 @@ else()
         tests/peripheral_test.c
         tests/peripheral_extra_test.c
         tests/rom_test.c
+        tests/input_test.c
         tests/audio_test.c
         tests/gpu_bg_test.c
         tests/gpu_obj_test.c

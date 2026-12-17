@@ -42,7 +42,8 @@ static uint32_t io_read_word(struct nds_t *nds, int arm9, uint32_t off)
     case 0x130u:
         return key_input(nds) | ((uint32_t)b->keycnt[cpu] << 16);
     case 0x134u:
-        return 0xFF7Fu;
+        return 0xFF7Fu |
+               ((uint32_t)nds_input_extkeyin(&nds->input) << 16);
     case 0x180u:
         return nds_ipc_read_sync(&b->ipc, cpu);
     case 0x184u:
@@ -155,6 +156,14 @@ uint32_t nds_bus_io_read(struct nds_t *nds, int is_arm9, uint32_t off,
     if (nds_audio_handles_io(off) != 0) {
         return nds_audio_io_read(&nds->audio, off, size);
     }
+    if (off >= 0x1C0u && off < 0x1C4u) {
+        const uint32_t word =
+            (uint32_t)nds_touch_spi_read_control(&nds->bus.touch_spi) |
+            ((uint32_t)nds_touch_spi_read_data(&nds->bus.touch_spi) << 16);
+        const uint32_t mask = size == 4u ? 0xFFFFFFFFu
+                             : size == 2u ? 0xFFFFu : 0xFFu;
+        return (word >> ((off & 3u) * 8u)) & mask;
+    }
     if (off >= 0x100u && off < 0x110u) {
         return nds_bus_timer_read(nds, is_arm9, off, size);
     }
@@ -180,6 +189,31 @@ void nds_bus_io_write(struct nds_t *nds, int is_arm9, uint32_t off,
     }
     if (nds_audio_handles_io(off) != 0) {
         nds_audio_io_write(&nds->audio, off, value, size);
+        return;
+    }
+    if (off >= 0x1C0u && off < 0x1C4u) {
+        nds_touch_spi_t *spi = &nds->bus.touch_spi;
+        uint16_t cnt = nds_touch_spi_read_control(spi);
+        unsigned i;
+        int have_data = 0;
+        uint8_t data = 0u;
+
+        for (i = 0u; i < size; ++i) {
+            const uint32_t addr = off + i;
+            const uint8_t b = (uint8_t)(value >> (i * 8u));
+            if (addr == 0x1C0u) {
+                cnt = (uint16_t)((cnt & 0xFF00u) | b);
+            } else if (addr == 0x1C1u) {
+                cnt = (uint16_t)((cnt & 0x00FFu) | ((uint16_t)b << 8));
+            } else if (addr == 0x1C2u) {
+                have_data = 1;
+                data = b;
+            }
+        }
+        nds_touch_spi_write_control(spi, cnt);
+        if (have_data != 0) {
+            nds_touch_spi_write_data(spi, &nds->input, data);
+        }
         return;
     }
     if (off >= 0x100u && off < 0x110u) {

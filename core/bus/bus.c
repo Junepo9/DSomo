@@ -81,6 +81,7 @@ void nds_bus_reset(nds_bus_t *bus)
     memset(bus->dma_fill, 0, sizeof(bus->dma_fill));
     memset(bus->dispstat, 0, sizeof(bus->dispstat));
     memset(bus->keycnt, 0, sizeof(bus->keycnt));
+    nds_touch_spi_reset(&bus->touch_spi);
     memset(bus->math, 0, sizeof(bus->math));
     bus->vcount = 0u;
     bus->powcnt1 = 0u;
