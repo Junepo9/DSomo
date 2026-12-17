@@ -1,0 +1,19 @@
+# Host build output
+/build/
+/build-host/
+/build-asan/
+
+# Android / Gradle output
+/android/.gradle/
+/android/build/
+/android/app/build/
+/android/local.properties
+/.gradle/
+/.idea/
+*.iml
+
+# Local fallback APK build
+/android/build-local/
+*.apk
+*.apk.idsig
+*.keystore

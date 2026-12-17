@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DSomo</string>
+    <string name="error_native_init">Native emulator failed to initialise (error %1$d).</string>
+    <string name="error_gl_init">OpenGL ES 3.0 initialisation failed (error %1$d).</string>
+</resources>
