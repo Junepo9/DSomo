@@ -57,6 +57,7 @@ void run_arm_ctrl_tests(void);
 void run_thumb_alu_tests(void);
 void run_thumb_mem_tests(void);
 void run_bus_tests(void);
+void run_mmu_tests(void);
 void run_peripheral_tests(void);
 void run_peripheral_extra_tests(void);
 void run_rom_tests(void);

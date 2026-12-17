@@ -33,6 +33,7 @@ set(DSOMO_CORE_SOURCES
     core/cpu/thumb_branch.c
     core/cpu/thumb_mem.c
     core/mmu/mmu.c
+    core/mmu/mmu_translate.c
     core/bus/bus.c
     core/bus/bus_map.c
     core/bus/bus_phys.c
@@ -101,6 +102,7 @@ else()
         tests/thumb_extra_test.c
         tests/thumb_closeout_test.c
         tests/bus_test.c
+        tests/mmu_test.c
         tests/peripheral_test.c
         tests/peripheral_extra_test.c
         tests/rom_test.c

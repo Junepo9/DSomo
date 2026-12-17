@@ -89,11 +89,20 @@ void nds_mmu_cp15_write(nds_mmu_t *mmu, unsigned op1, unsigned crn,
         mmu->enabled = (value & 1u) != 0u ? 1u : 0u;
         break;
     case 2u:
+        /* Translation table base is aligned to 16 KB. */
+        mmu->cp15[2] = value & UINT32_C(0xFFFFC000);
+        break;
     case 3u:
+        mmu->cp15[3] = value;
+        break;
     case 5u:
+        mmu->cp15[5] = value & 0xFu;
+        break;
     case 6u:
+        /* Fault address is read-only on hardware; keep the last value. */
+        break;
     case 13u:
-        mmu->cp15[crn] = value;
+        mmu->cp15[13] = value;
         break;
     case 7u:
     case 8u:

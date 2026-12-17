@@ -136,6 +136,7 @@ int main(int argc, char **argv)
     run_thumb_extra_tests();
     run_thumb_closeout_tests();
     run_bus_tests();
+    run_mmu_tests();
     run_peripheral_tests();
     run_peripheral_extra_tests();
     run_rom_tests();
