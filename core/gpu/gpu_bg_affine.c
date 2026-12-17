@@ -162,9 +162,9 @@ int gpu_bg_ext_pixel(const gpu_view_t *v, unsigned bg, int x, int y,
     }
     {
         const uint32_t linear =
-            ((uint32_t)((cnt >> 8) & 0x1Fu)) * 0x4000u +
             (uint32_t)sy * (uint32_t)w + (uint32_t)sx;
         base = vram_base(v) +
+               ((uint32_t)((cnt >> 8) & 0x1Fu)) * 0x4000u +
                (((cnt & 0x04u) != 0u) ? linear * 2u : linear);
     }
     if ((cnt & 0x04u) != 0u) {

@@ -142,6 +142,7 @@ int main(int argc, char **argv)
     run_input_tests();
     run_audio_tests();
     run_gpu_bg_tests();
+    run_gpu_mode_tests();
     run_gpu_obj_tests();
     run_rom_tests();
     run_system_tests();

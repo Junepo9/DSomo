@@ -79,6 +79,7 @@ TEST_SOURCES := \
 	tests/audio_test.c \
 	tests/gpu_bg_test.c \
 	tests/gpu_obj_test.c \
+	tests/gpu_mode_test.c \
 	tests/system_test.c \
 	tests/trace_test.c
 CORE_OBJECTS := $(patsubst %.c,$(BUILD_DIR)/%.o,$(CORE_SOURCES))
