@@ -67,10 +67,10 @@ fallback APK is `android/build-local/DSomo-0.2.0-phase2-debug-arm64.apk`.
 | `./build/core_test --trace-timing` | 26 instructions, `total_cycles=26`, histogram `1:26` |
 | `scripts/check-phase2-contracts.sh` | passes locally |
 | Local fallback arm64 debug APK | built/signed/v3 verified, 61,914 B, SHA-256 `c33c352313fca644cbd01ad1d6dc3bccd8c2ef47e7a2d9956f02b4ef43ac59ce` |
-| CI: host tests/sanitizers/bench/trace/CMake | workflow updated; CMake unavailable in local Termux, canonical CI job retained |
-| CI: contract checks | added `contract-checks` job |
-| CI: real NDK Khronos header/no stub | added `no-local-gl-stub` job |
-| CI: three-ABI debug + release APKs | updated Android job; artifacts `dsomo-debug-apk` and `dsomo-release-apk` |
+| CI run `49983759804` | all four jobs success (`host-core-tests`, `contract-checks`, `no-local-gl-stub`, `android-three-abis`) |
+| CI: contract checks | added `contract-checks` job, green |
+| CI: real NDK Khronos header/no stub | added `no-local-gl-stub` job, green |
+| CI: three-ABI debug + release APKs | updated Android job, green; artifacts `dsomo-debug-apk` and `dsomo-release-apk` |
 | On-device smoke / latency / homebrew title screen | **pending** — no device/emulator/adb target available |
 
 ### Benchmark delta
@@ -79,8 +79,13 @@ Host device-local `core_bench` after GPU/audio changes (full table in
 [`docs/bench/phase2-post-gpu-audio.md`](bench/phase2-post-gpu-audio.md)):
 steady-state mean **4.68 ARM / 7.25 Thumb MIPS** vs baseline
 **4.69 ARM / 7.32 Thumb MIPS** (-0.3% / -1.0%, within host variance; no
-benchmark code path changed). The Phase 4 CI anchor (~19.62 ARM / ~26.93 Thumb
-MIPS) remains guarded by CI's unchanged `make bench` step.
+benchmark code path changed). The green CI run measured **18.78 ARM / 26.95
+Thumb MIPS**, within 1.5% of the immediately preceding merged-main CI run
+(19.03 / 27.33) and with the Thumb guard unchanged; the Phase 4 anchor
+(~19.62 ARM / ~26.93 Thumb MIPS) remains guarded by CI's unchanged
+`make bench` step. See the [CI run](https://github.com/Junepo9/DSomo/actions/runs/49983759804)
+and its `host-bench-output`, `dsomo-debug-apk` and `dsomo-release-apk`
+artifacts.
 
 ## 4. LOC audit
 

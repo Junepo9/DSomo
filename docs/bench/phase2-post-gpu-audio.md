@@ -25,7 +25,10 @@ steady-state average, within the host's observed thermal/load variance; the
 GPU/audio/input/MMU changes add no work to the `core_bench` CPU loop (the
 benchmark only resets and steps ARM9/Thumb instructions). The Phase 4 CI
 anchor (~19.62 ARM / ~26.93 Thumb MIPS) is recorded by the unchanged
-`make bench` CI step; it must be re-confirmed by the branch CI artifact.
+`make bench` CI step. The Phase 2 branch CI run reported **18.78 ARM / 26.95
+Thumb MIPS**, within 1.5% of the preceding merged-main CI run (19.03 / 27.33)
+and the Thumb guard. Artifact: `host-bench-output` from
+[CI run 49983759804](https://github.com/Junepo9/DSomo/actions/runs/49983759804).
 
 ## Trace timing
 
