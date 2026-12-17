@@ -2,6 +2,7 @@
 
 #include "bus/bus_internal.h"
 #include "cpu/cpu.h"
+#include "gpu/gpu.h"
 #include "input/input.h"
 #include "nds/nds.h"
 #include "nds/scheduler.h"
@@ -146,6 +147,9 @@ uint32_t nds_bus_io_read(struct nds_t *nds, int is_arm9, uint32_t off,
     uint32_t word;
     unsigned shift;
 
+    if (nds_gpu_handles_io(off) != 0) {
+        return nds_gpu_io_read(&nds->gpu, off, size);
+    }
     if (off >= 0x100u && off < 0x110u) {
         return nds_bus_timer_read(nds, is_arm9, off, size);
     }
@@ -165,6 +169,10 @@ void nds_bus_io_write(struct nds_t *nds, int is_arm9, uint32_t off,
     uint32_t mask;
     uint32_t shift;
 
+    if (nds_gpu_handles_io(off) != 0) {
+        nds_gpu_io_write(&nds->gpu, off, value, size);
+        return;
+    }
     if (off >= 0x100u && off < 0x110u) {
         nds_bus_timer_write(nds, is_arm9, off, value, size);
         return;

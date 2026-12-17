@@ -44,6 +44,13 @@ set(DSOMO_CORE_SOURCES
     core/dma/dma.c
     core/ipc/ipc.c
     core/gpu/gpu.c
+    core/gpu/gpu_io.c
+    core/gpu/gpu_bg.c
+    core/gpu/gpu_bg_affine.c
+    core/gpu/gpu_obj.c
+    core/gpu/gpu_effects.c
+    core/gpu/gpu_compose.c
+    core/gpu/gpu_render.c
     core/audio/audio.c
     core/cart/cart.c
     core/input/input.c
@@ -106,6 +113,8 @@ else()
         tests/peripheral_test.c
         tests/peripheral_extra_test.c
         tests/rom_test.c
+        tests/gpu_bg_test.c
+        tests/gpu_obj_test.c
         tests/system_test.c
         tests/trace_test.c
     )

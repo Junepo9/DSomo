@@ -79,6 +79,16 @@ void nds_gpu_reset(nds_gpu_t *gpu)
     for (i = 0; i < NDS_FRAMEBUFFER_PIXELS; ++i) {
         gpu->framebuffer[i] = NDS_OPAQUE_BLACK;
     }
+    for (i = 0; i < 2u; ++i) {
+        uint32_t j;
+        for (j = 0; j < NDS_GPU_REG_BYTES; ++j) {
+            gpu->regs[i][j] = 0u;
+        }
+        /* Display on, graphics mode, BG0 enabled: a usable text console. */
+        gpu->regs[i][0] = 0x00u;
+        gpu->regs[i][1] = 0x01u;
+        gpu->regs[i][2] = 0x01u;
+    }
     gpu->frames_presented = 0;
 }
 

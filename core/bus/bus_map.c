@@ -47,8 +47,12 @@ static uint8_t *bus_phys_ptr(struct nds_t *nds, int is_arm9, uint32_t addr)
         return bus->palette + (addr - UINT32_C(0x05000000));
     }
     if (addr >= UINT32_C(0x06000000) && addr < UINT32_C(0x07000000)) {
-        return bus->vram +
-               ((addr - UINT32_C(0x06000000)) % NDS_VRAM_SIZE);
+        /* Linear bank A-D window, then wrap the remaining VRAM banks. */
+        const uint32_t off = addr - UINT32_C(0x06000000);
+        if (off < UINT32_C(0x80000)) {
+            return bus->vram + off;
+        }
+        return bus->vram + (off % NDS_VRAM_SIZE);
     }
     if (addr >= UINT32_C(0x07000000) && addr < UINT32_C(0x07000800)) {
         return bus->oam + (addr - UINT32_C(0x07000000));

@@ -96,6 +96,7 @@ int nds_run_frame(nds_t *nds)
         run_cpu_until(nds, &nds->arm7.cpu, target7);
         line_events(nds, line, 0);
     }
+    nds_gpu_render_frame(&nds->gpu, &nds->bus);
     nds_gpu_end_frame(&nds->gpu);
     ++nds->frame_count;
     return NDS_OK;

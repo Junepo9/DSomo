@@ -26,17 +26,32 @@ extern "C" {
  * The framebuffer holds the 256x192 top screen followed by the 256x192
  * bottom screen, row-major, 32 bits per pixel.
  */
+#define NDS_GPU_REG_BYTES 0x70u
+
+struct nds_bus_t;
+
 typedef struct nds_gpu_t {
     uint32_t *framebuffer;
     uint32_t width;
     uint32_t height;
     uint32_t frames_presented;
+    /* Raw display register file for engine A and engine B ports. */
+    uint8_t regs[2][NDS_GPU_REG_BYTES];
 } nds_gpu_t;
 
 int nds_gpu_init(nds_gpu_t *gpu);
 void nds_gpu_destroy(nds_gpu_t *gpu);
 void nds_gpu_reset(nds_gpu_t *gpu);
 void nds_gpu_end_frame(nds_gpu_t *gpu);
+
+/* Display register range dispatch used by the bus I/O layer. */
+int nds_gpu_handles_io(uint32_t off);
+uint32_t nds_gpu_io_read(const nds_gpu_t *gpu, uint32_t off, unsigned size);
+void nds_gpu_io_write(nds_gpu_t *gpu, uint32_t off, uint32_t value,
+                      unsigned size);
+
+/* Render both 2D engines into framebuffer[256x384]. */
+void nds_gpu_render_frame(nds_gpu_t *gpu, const struct nds_bus_t *bus);
 
 
 #ifdef __cplusplus
