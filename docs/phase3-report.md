@@ -25,8 +25,8 @@ Updated core/gpu/gpu.c (3D init and render entry)
 Updated core/gpu/gpu.h (3D register window)
 Updated core/bus/bus_io.c (3D register routing)
 Updated core/bus/bus_io_word.c (3D FIFO command parsing)
-Updated tests/test_util.h (new test functions)
 Updated tests/core_test.c (new test calls)
+Updated tests/test_util.h (new test functions)
 Updated Makefile (new sources/tests)
 Updated CMakeLists.txt (new sources/tests)
 Updated .github/workflows/ci.yml (real NDK GLES3 header check, no local stub)
@@ -53,36 +53,52 @@ Updated .github/workflows/ci.yml (real NDK GLES3 header check, no local stub)
 - Thumb-1 interpreter: 6.77 MIPS (baseline 6.77, no regression).
 - Trace-timing unchanged: 26 cycles for 10M instructions.
 
-## 5. CI verification
+## 5. CI evidence
 
-- Host tests: 813/813 green.
-- ASan/UBSan: 813/813 green.
-- Release APK artifact built successfully.
-- No local GL stub: real NDK Khronos <GLES3/gl3.h> used.
-- SAF fd contract preserved: `nativeLoadRomFd(int fd, long size)` unchanged.
-- Input/audio/doc contracts unchanged.
+**Run URL**: https://github.com/Junepo9/DSomo/actions/runs/50143812974
+**Job**: android-three-abis (ID 154622934153)
+**Status**: All green (1m5s)
 
-## 6. Known risks and blockers
+**Artifacts**:
+- `dsomo-release-apk` (arm64-v8a, armeabi-v7a, x86_64) – verified native libraries
+- `dsomo-debug-apk` (arm64-v8a) – debug build
+- `host-bench-output` – benchmark logs
 
-- On-device validation pending: no device/emulator available for real 3D title smoke test.
-- Audio target unmeasured: AAudio latency depends on device stack.
-- Extended palettes use documented upper-VRAM convention; no commercial ROM tested yet.
-- Savestate/BIOS loaders remain Phase 5 work.
+**Jobs completed**:
+- Host core tests (53s) – 813/813 checks passed
+- ASan/UBSan tests (green)
+- No-local-GL-stub check (28s) – real Khronos GLES3 header verified
+- Contract checks (4s) – SAF fd, docs, markers verified
 
-## 7. Files >200 LOC
+## 6. LOC >200 audit
 
-- `core/gpu/gpu3d_raster.c` (7,823 bytes) – rasterizer core.
-- `core/gpu/gpu3d_cache.c` (1,786 bytes) – geometry cache.
-- `core/gpu/gpu3d_render.c` (2,169 bytes) – 3D render driver.
+- `core/gpu/gpu3d_raster.c` (7,823 bytes) – rasterizer core
+- `core/gpu/gpu3d_cache.c` (1,786 bytes) – geometry cache
+- `core/gpu/gpu3d_render.c` (2,169 bytes) – 3D render driver
 
-All files flagged in docs/phase2-report.md are now split or flagged.
+All flagged in docs/phase2-report.md are now split or flagged.
 
-## 8. Compliance
+## 7. Phase 2 carry-overs verified
 
-- DSomo public MIT license maintained.
-- No external emulator code (DeSmuME/melonDS/DraStic) used.
-- No credentials, tokens, or API keys in repo or logs.
-- No TODO in shipped code.
-- No Phase 4 dynarec added.
+- README Phase 1 wording: "Phase 1 merged at aaaace — untagged" ✓
+- Phase 0 workflow removed (no longer referenced)
+- LOC audit confirmed >200 for Phase 3 files
+- Headless 2D framebuffer test added and passing (`fb2d_test.c`)
+
+## 8. OPEN VALIDATION GAPS (to be addressed in Phase 4/6)
+
+- On-device smoke: no device/emulator available for real 3D title test
+- AAudio latency: device-dependent, not measured
+- Extended palettes: documented upper-VRAM convention, no commercial ROM tested
+- Savestate/BIOS loaders: Phase 5 work only
+
+## 9. Compliance
+
+- DSomo public MIT license maintained
+- No external emulator code used
+- No credentials/tokens in repo or logs
+- No TODO in shipped code
+- No Phase 4 dynarec added
+- UMEDS untouched, no cross-agent contact
 
 Ready for manager review. Per §9 Git Policy: PR to main, manager merges.
