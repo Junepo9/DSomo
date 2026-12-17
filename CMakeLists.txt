@@ -53,6 +53,15 @@ set(DSOMO_CORE_SOURCES
     core/gpu/gpu_effects.c
     core/gpu/gpu_compose.c
     core/gpu/gpu_render.c
+    core/gpu/gpu3d_state.c
+    core/gpu/gpu3d_matrix.c
+    core/gpu/gpu3d_cmd.c
+    core/gpu/gpu3d_vert.c
+    core/gpu/gpu3d_shade.c
+    core/gpu/gpu_tex.c
+    core/gpu/gpu3d_cache.c
+    core/gpu/gpu3d_raster.c
+    core/gpu/gpu3d_render.c
     core/audio/audio.c
     core/audio/audio_io.c
     core/audio/audio_adpcm.c
@@ -129,6 +138,9 @@ else()
         tests/audio_test.c
         tests/gpu_bg_test.c
         tests/gpu_obj_test.c
+    tests/gpu3d_test.c
+    tests/gpu3d_raster_test.c
+    tests/fb2d_test.c
         tests/gpu_mode_test.c
         tests/system_test.c
         tests/trace_test.c

@@ -1,4 +1,5 @@
 #include "gpu/gpu_internal.h"
+#include "gpu/gpu3d.h"
 
 #include <stddef.h>
 #include <string.h>
@@ -18,11 +19,29 @@ static int map_reg(uint32_t off, unsigned *engine, unsigned *rel)
     return 0;
 }
 
+/* 3D register window (0x320-0x3FF) and the GXFIFO port (0x400-0x43F). */
+static int map3d(uint32_t off, unsigned *rel)
+{
+    if (off >= NDS_GPU3D_REG_BASE && off < NDS_GPU3D_FIFO_BASE) {
+        *rel = off - NDS_GPU3D_REG_BASE;
+        return 1;
+    }
+    if (off >= NDS_GPU3D_FIFO_BASE &&
+        off < NDS_GPU3D_FIFO_BASE + NDS_GPU3D_FIFO_BYTES) {
+        *rel = NDS_GPU3D_REG_BYTES + (off - NDS_GPU3D_FIFO_BASE);
+        return 1;
+    }
+    return 0;
+}
+
 int nds_gpu_handles_io(uint32_t off)
 {
     unsigned engine;
     unsigned rel;
 
+    if (map3d(off, &rel) != 0) {
+        return 1;
+    }
     if (map_reg(off, &engine, &rel) == 0 || rel >= NDS_GPU_REG_BYTES) {
         return 0;
     }
@@ -37,7 +56,16 @@ uint32_t nds_gpu_io_read(const nds_gpu_t *gpu, uint32_t off, unsigned size)
     uint32_t value = 0u;
     unsigned i;
 
-    if (gpu == NULL || map_reg(off, &engine, &rel) == 0) {
+    if (gpu == NULL) {
+        return 0u;
+    }
+    if (map3d(off, &rel) != 0) {
+        for (i = 0u; i < size && rel + i < NDS_GPU3D_REG_BYTES; ++i) {
+            value |= (uint32_t)gpu->regs3d[rel + i] << (i * 8u);
+        }
+        return value;
+    }
+    if (map_reg(off, &engine, &rel) == 0) {
         return 0u;
     }
     for (i = 0u; i < size && rel + i < NDS_GPU_REG_BYTES; ++i) {
@@ -53,7 +81,22 @@ void nds_gpu_io_write(nds_gpu_t *gpu, uint32_t off, uint32_t value,
     unsigned rel;
     unsigned i;
 
-    if (gpu == NULL || map_reg(off, &engine, &rel) == 0) {
+    if (gpu == NULL) {
+        return;
+    }
+    if (map3d(off, &rel) != 0) {
+        if (rel >= NDS_GPU3D_REG_BYTES) {
+            if (gpu->g3d != NULL && size == 4u) {
+                (void)gpu3d_push_command(gpu->g3d, value);
+            }
+            return;
+        }
+        for (i = 0u; i < size && rel + i < NDS_GPU3D_REG_BYTES; ++i) {
+            gpu->regs3d[rel + i] = (uint8_t)(value >> (i * 8u));
+        }
+        return;
+    }
+    if (map_reg(off, &engine, &rel) == 0) {
         return;
     }
     for (i = 0u; i < size && rel + i < NDS_GPU_REG_BYTES; ++i) {

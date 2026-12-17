@@ -7,13 +7,28 @@
 #include "input/input.h"
 #include "nds/nds.h"
 
+/*
+ * The 3D register window (0x320-0x43F) is ARM9-only; the ARM7 sees the sound
+ * registers at the same offsets, so the CPU decides which block answers.
+ */
+static int io_is_gpu(int is_arm9, uint32_t off)
+{
+    if (nds_gpu_handles_io(off) == 0) {
+        return 0;
+    }
+    if (off >= NDS_GPU3D_REG_BASE && is_arm9 == 0) {
+        return 0;
+    }
+    return 1;
+}
+
 uint32_t nds_bus_io_read(struct nds_t *nds, int is_arm9, uint32_t off,
                          unsigned size)
 {
     uint32_t word;
     unsigned shift;
 
-    if (nds_gpu_handles_io(off) != 0) {
+    if (io_is_gpu(is_arm9, off) != 0) {
         return nds_gpu_io_read(&nds->gpu, off, size);
     }
     if (nds_audio_handles_io(off) != 0) {
@@ -46,7 +61,7 @@ void nds_bus_io_write(struct nds_t *nds, int is_arm9, uint32_t off,
     uint32_t mask;
     uint32_t shift;
 
-    if (nds_gpu_handles_io(off) != 0) {
+    if (io_is_gpu(is_arm9, off) != 0) {
         nds_gpu_io_write(&nds->gpu, off, value, size);
         return;
     }
