@@ -1,5 +1,7 @@
 #include "gpu/gpu_internal.h"
 
+#include "gpu/gpu3d.h"
+
 #include <stddef.h>
 
 static uint32_t to_rgba(uint16_t c)
@@ -50,6 +52,27 @@ static void render_bitmap_display(nds_gpu_t *gpu, const nds_bus_t *bus,
     }
 }
 
+/* Composite the 3D layer over the 2D result, honouring its alpha. */
+static uint32_t blend3d(uint32_t dst, uint32_t src)
+{
+    const unsigned a = (src >> 24) & 0xFFu;
+    unsigned i;
+    uint32_t out = 0xFF000000u;
+
+    if (a == 0u) {
+        return dst;
+    }
+    if (a == 255u) {
+        return src;
+    }
+    for (i = 0u; i < 3u; ++i) {
+        const unsigned d = (dst >> (i * 8u)) & 0xFFu;
+        const unsigned s = (src >> (i * 8u)) & 0xFFu;
+        out |= ((s * a + d * (255u - a)) / 255u) << (i * 8u);
+    }
+    return out;
+}
+
 static void render_engine(nds_gpu_t *gpu, const nds_bus_t *bus,
                           unsigned engine)
 {
@@ -96,6 +119,9 @@ static void render_engine(nds_gpu_t *gpu, const nds_bus_t *bus,
                 if ((disp & (1u << (8u + bg))) == 0u) {
                     continue;
                 }
+                if (bg == 0u && (disp & 0x0008u) != 0u) {
+                    continue; /* BG0 drives the 3D layer on engine A */
+                }
                 cnt = gpu_reg16(gpu, engine, 0x08u + bg * 2u);
                 if ((cnt & 0x0040u) != 0u) {
                     const unsigned mh = (mosaic & 0xFu) + 1u;
@@ -107,10 +133,16 @@ static void render_engine(nds_gpu_t *gpu, const nds_bus_t *bus,
                                                      &bg_color[bg]);
             }
             wm = gpu_window_mask(&v, x, y, obj_win[x]);
-            out[y * 256 + x] = to_rgba(gpu_compose_pixel(
-                &v, wm, bg_color, bg_valid, obj_color[x],
-                (disp & 0x1000u) != 0u && obj_prio[x] != 0xFFu, obj_semi[x],
-                obj_prio[x]));
+            {
+                uint32_t px = to_rgba(gpu_compose_pixel(
+                    &v, wm, bg_color, bg_valid, obj_color[x],
+                    (disp & 0x1000u) != 0u && obj_prio[x] != 0xFFu,
+                    obj_semi[x], obj_prio[x]));
+                if (engine == GPU_ENGINE_A && gpu->has3d != 0u) {
+                    px = blend3d(px, gpu->layer3d[y * 256 + x]);
+                }
+                out[y * 256 + x] = px;
+            }
         }
     }
 }
@@ -134,6 +166,7 @@ void nds_gpu_render_frame(nds_gpu_t *gpu, const nds_bus_t *bus)
     if (gpu == NULL || gpu->framebuffer == NULL || bus == NULL) {
         return;
     }
+    nds_gpu3d_render(gpu, bus);
     render_engine(gpu, bus, GPU_ENGINE_A);
     render_engine(gpu, bus, GPU_ENGINE_B);
     if (mode == 1u || mode == 2u) {

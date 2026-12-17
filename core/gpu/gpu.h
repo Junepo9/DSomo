@@ -29,6 +29,12 @@ extern "C" {
 #define NDS_GPU_REG_BYTES 0x70u
 
 struct nds_bus_t;
+struct gpu3d_t;
+
+#define NDS_GPU3D_REG_BASE 0x320u
+#define NDS_GPU3D_REG_BYTES 0xE0u
+#define NDS_GPU3D_FIFO_BASE 0x400u
+#define NDS_GPU3D_FIFO_BYTES 0x40u
 
 typedef struct nds_gpu_t {
     uint32_t *framebuffer;
@@ -37,6 +43,12 @@ typedef struct nds_gpu_t {
     uint32_t frames_presented;
     /* Raw display register file for engine A and engine B ports. */
     uint8_t regs[2][NDS_GPU_REG_BYTES];
+    /* 3D engine A registers (0x320-0x3FF) and the extended state. */
+    uint8_t regs3d[NDS_GPU3D_REG_BYTES];
+    struct gpu3d_t *g3d;
+    uint32_t *layer3d;
+    uint16_t *zbuf3d;
+    uint8_t has3d;
 } nds_gpu_t;
 
 int nds_gpu_init(nds_gpu_t *gpu);
@@ -49,6 +61,9 @@ int nds_gpu_handles_io(uint32_t off);
 uint32_t nds_gpu_io_read(const nds_gpu_t *gpu, uint32_t off, unsigned size);
 void nds_gpu_io_write(nds_gpu_t *gpu, uint32_t off, uint32_t value,
                       unsigned size);
+
+/* Render the 3D layer for engine A into layer3d/zbuf3d. */
+void nds_gpu3d_render(nds_gpu_t *gpu, const struct nds_bus_t *bus);
 
 /* Render both 2D engines into framebuffer[256x384]. */
 void nds_gpu_render_frame(nds_gpu_t *gpu, const struct nds_bus_t *bus);

@@ -1,4 +1,5 @@
 #include "gpu/gpu.h"
+#include "gpu/gpu3d.h"
 
 #include <stddef.h>
 #include <stdint.h>
@@ -50,6 +51,29 @@ int nds_gpu_init(nds_gpu_t *gpu)
         gpu->frames_presented = 0;
         return -1;
     }
+    if (gpu->layer3d == NULL) {
+        gpu->layer3d = (uint32_t *)gpu_aligned_alloc(
+            64, (size_t)NDS_SCREEN_WIDTH * NDS_SCREEN_HEIGHT * 4u);
+        gpu->zbuf3d = (uint16_t *)gpu_aligned_alloc(
+            64, (size_t)NDS_SCREEN_WIDTH * NDS_SCREEN_HEIGHT * 2u);
+        gpu->g3d = (struct gpu3d_t *)gpu_aligned_alloc(64,
+                                                      sizeof(gpu3d_t));
+    }
+    if (gpu->layer3d == NULL || gpu->zbuf3d == NULL || gpu->g3d == NULL) {
+        gpu_aligned_free(gpu->layer3d);
+        gpu_aligned_free(gpu->zbuf3d);
+        gpu_aligned_free(gpu->g3d);
+        gpu->layer3d = NULL;
+        gpu->zbuf3d = NULL;
+        gpu->g3d = NULL;
+        gpu_aligned_free(gpu->framebuffer);
+        gpu->framebuffer = NULL;
+        gpu->width = 0;
+        gpu->height = 0;
+        return -1;
+    }
+    gpu3d_init(gpu->g3d);
+    gpu->has3d = 0u;
     gpu->width = NDS_FRAMEBUFFER_WIDTH;
     gpu->height = NDS_FRAMEBUFFER_HEIGHT;
     gpu->frames_presented = 0;
@@ -63,7 +87,14 @@ void nds_gpu_destroy(nds_gpu_t *gpu)
         return;
     }
     gpu_aligned_free(gpu->framebuffer);
+    gpu_aligned_free(gpu->layer3d);
+    gpu_aligned_free(gpu->zbuf3d);
+    gpu_aligned_free(gpu->g3d);
     gpu->framebuffer = NULL;
+    gpu->layer3d = NULL;
+    gpu->zbuf3d = NULL;
+    gpu->g3d = NULL;
+    gpu->has3d = 0u;
     gpu->width = 0;
     gpu->height = 0;
     gpu->frames_presented = 0;
@@ -89,6 +120,13 @@ void nds_gpu_reset(nds_gpu_t *gpu)
         gpu->regs[i][1] = 0x01u;
         gpu->regs[i][2] = 0x01u;
     }
+    for (i = 0; i < NDS_GPU3D_REG_BYTES; ++i) {
+        gpu->regs3d[i] = 0u;
+    }
+    if (gpu->g3d != NULL) {
+        gpu3d_reset(gpu->g3d);
+    }
+    gpu->has3d = 0u;
     gpu->frames_presented = 0;
 }
 

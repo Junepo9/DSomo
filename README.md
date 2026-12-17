@@ -47,7 +47,7 @@ scripts/               Local arm64 debug APK build and contract checks
 ```sh
 make test          # build and run core_test (includes MMU/GPU/audio/input)
 make test-asan     # ASan + UBSan run (LeakSanitizer enabled on Linux)
-make bench         # host core_bench interpreter MIPS baseline
+make bench         # host core_bench interpreter MIPS baseline (see docs/bench/phase3-bench.md)
 ./build/core_test --trace-timing   # per-instruction cycle trace on a small ROM
 ./scripts/check-phase2-contracts.sh # markers, SAF fd signatures, docs
 ```

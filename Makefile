@@ -44,6 +44,15 @@ CORE_SOURCES := \
 	core/gpu/gpu_effects.c \
 	core/gpu/gpu_compose.c \
 	core/gpu/gpu_render.c \
+	core/gpu/gpu3d_state.c \
+	core/gpu/gpu3d_matrix.c \
+	core/gpu/gpu3d_cmd.c \
+	core/gpu/gpu3d_vert.c \
+	core/gpu/gpu3d_shade.c \
+	core/gpu/gpu_tex.c \
+	core/gpu/gpu3d_cache.c \
+	core/gpu/gpu3d_raster.c \
+	core/gpu/gpu3d_render.c \
 	core/audio/audio.c \
 	core/audio/audio_io.c \
 	core/audio/audio_adpcm.c \
@@ -81,6 +90,9 @@ TEST_SOURCES := \
 	tests/audio_test.c \
 	tests/gpu_bg_test.c \
 	tests/gpu_obj_test.c \
+	tests/gpu3d_test.c \
+	tests/gpu3d_raster_test.c \
+	tests/fb2d_test.c \
 	tests/gpu_mode_test.c \
 	tests/system_test.c \
 	tests/trace_test.c
@@ -88,7 +100,7 @@ CORE_OBJECTS := $(patsubst %.c,$(BUILD_DIR)/%.o,$(CORE_SOURCES))
 TEST_OBJECTS := $(patsubst %.c,$(BUILD_DIR)/%.o,$(TEST_SOURCES))
 TEST_BINARY := $(BUILD_DIR)/core_test
 BENCH_BINARY := $(BUILD_DIR)/core_bench
-ASAN_BINARY := build-asan/core_test
+ASAN_BINARY ?= build-asan/core_test
 
 .PHONY: all test test-asan bench clean
 
@@ -105,17 +117,17 @@ $(BENCH_BINARY): $(CORE_OBJECTS) $(BUILD_DIR)/bench/core_bench.o
 	$(CC) $(CFLAGS) $^ -o $@
 
 test: $(TEST_BINARY)
-	./$(TEST_BINARY)
+	$(TEST_BINARY)
 
 bench: $(BENCH_BINARY)
-	./$(BENCH_BINARY)
+	$(BENCH_BINARY)
 
 test-asan:
 	@mkdir -p build-asan
 	$(CC) $(CPPFLAGS) -std=c11 -O1 -g -Wall -Wextra -Wpedantic -Werror \
 		-fsanitize=address,undefined -fno-omit-frame-pointer \
 		$(CORE_SOURCES) $(TEST_SOURCES) -o $(ASAN_BINARY)
-	ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 ./$(ASAN_BINARY)
+	env ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 $(ASAN_BINARY)
 
 clean:
 	rm -rf build build-asan build-host
