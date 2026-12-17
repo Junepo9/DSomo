@@ -27,6 +27,11 @@ CLANG="${CROSS_PREFIX}clang"
 CLANGXX="${CROSS_PREFIX}clang++"
 command -v "$CLANG" >/dev/null 2>&1 || die "missing $CLANG (set CROSS_PREFIX)"
 command -v "$CLANGXX" >/dev/null 2>&1 || die "missing $CLANGXX (set CROSS_PREFIX)"
+TARGET_TRIPLE="$("$CLANGXX" -print-target-triple)"
+TARGET_TRIPLE="$(printf '%s' "$TARGET_TRIPLE" | sed 's/android[0-9][0-9]*$/android29/')"
+if ! printf '%s' "$TARGET_TRIPLE" | grep -q 'android29$'; then
+    TARGET_TRIPLE="${TARGET_TRIPLE}29"
+fi
 [ -n "$AAPT" ] || die "missing aapt"
 [ -n "$D8" ] || die "missing d8"
 [ -n "$APKSIGNER" ] || die "missing apksigner"
@@ -71,8 +76,8 @@ find "$BUILD/java-classes" -name '*.class' > "$BUILD/class-files.txt"
     @"$BUILD/class-files.txt"
 
 echo "[3/7] Compiling portable C11 core for arm64-v8a"
-CORE_CFLAGS=(-std=c11 -O2 -fPIC -DNDEBUG -Wall -Wextra -Wpedantic -Werror
-    -I "$ROOT/core")
+CORE_CFLAGS=(-std=c11 -O2 -fPIC -DNDEBUG --target="$TARGET_TRIPLE"
+    -Wall -Wextra -Wpedantic -Werror -I "$ROOT/core")
 NATIVE_OBJECTS=()
 while IFS= read -r src; do
     rel="${src#"$ROOT/"}"
@@ -82,11 +87,17 @@ while IFS= read -r src; do
     NATIVE_OBJECTS+=("$obj")
 done < <(find "$ROOT/core" -name '*.c' | sort)
 
-echo "[4/7] Compiling C++17 JNI/GL/input bridge for arm64-v8a"
+echo "[4/7] Compiling C++17 JNI/GL/input/audio bridge for arm64-v8a"
+GEN_INCLUDE="$BUILD/gen-include"
+if ! printf '#include <GLES3/gl3.h>\n' | "$CLANGXX" -x c++ -fsyntax-only - \
+        >/dev/null 2>&1; then
+    "$ROOT/scripts/gen-local-gles3-header.sh" "$GEN_INCLUDE"
+fi
 CPPFLAGS=(-std=c++17 -O2 -fPIC -DNDEBUG -fno-exceptions -fno-rtti
-    -Wall -Wextra -Werror
+    --target="$TARGET_TRIPLE" -Wall -Wextra -Werror
+    -I "$GEN_INCLUDE"
     -I "$ROOT/core" -I "$ANDROID_DIR/jni" -I "$ANDROID_DIR/gl"
-    -I "$ANDROID_DIR/input")
+    -I "$ANDROID_DIR/input" -I "$ANDROID_DIR/audio")
 while IFS= read -r src; do
     rel="${src#"$ANDROID_DIR/"}"
     obj="$BUILD/native/android/${rel%.cpp}.o"
@@ -94,19 +105,19 @@ while IFS= read -r src; do
     "$CLANGXX" "${CPPFLAGS[@]}" -c "$src" -o "$obj"
     NATIVE_OBJECTS+=("$obj")
 done < <(find "$ANDROID_DIR/jni" "$ANDROID_DIR/gl" "$ANDROID_DIR/input" \
-    -name '*.cpp' | sort)
+    "$ANDROID_DIR/audio" -name '*.cpp' | sort)
 
 echo "[5/7] Linking libdsomo.so"
 # Link-only stubs provide the DT_NEEDED names; the device supplies the real
-# libGLESv3.so, libEGL.so and liblog.so at runtime.
+# libGLESv3.so, libEGL.so, liblog.so, libaaudio.so and libOpenSLES.so at runtime.
 printf 'void dsomo_link_stub(void) {}\n' > "$BUILD/stub/stub.c"
-for lib in GLESv3 EGL log; do
+for lib in GLESv3 EGL log aaudio OpenSLES; do
     "$CLANG" -shared -fPIC -Wl,-soname,"lib$lib.so" "$BUILD/stub/stub.c" \
         -o "$BUILD/stub/lib$lib.so"
 done
 "$CLANGXX" -shared -nostdlib++ -Wl,--as-needed \
     -o "$BUILD/libs/libdsomo.so" "${NATIVE_OBJECTS[@]}" \
-    -L"$BUILD/stub" -Wl,--no-as-needed -lGLESv3 -lEGL -llog
+    -L"$BUILD/stub" -Wl,--no-as-needed -lGLESv3 -lEGL -llog -laaudio -lOpenSLES
 
 echo "[6/7] Packaging APK"
 "$AAPT" package -f -M "$BUILD/AndroidManifest.xml" -S "$RES_DIR" \
@@ -127,7 +138,7 @@ fi
     -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 \
     -validity 10000 -dname "CN=Android Debug,O=Android,C=US" -noprompt \
     >/dev/null 2>&1
-APK="$BUILD/DSomo-0.1.0-phase1-debug-arm64.apk"
+APK="$BUILD/DSomo-0.2.0-phase2-debug-arm64.apk"
 "$APKSIGNER" sign --ks "$BUILD/debug.keystore" --ks-pass pass:android \
     --key-pass pass:android --out "$APK" "$UNSIGNED"
 "$APKSIGNER" verify --verbose "$APK"

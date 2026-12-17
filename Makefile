@@ -24,19 +24,34 @@ CORE_SOURCES := \
 	core/cpu/thumb_branch.c \
 	core/cpu/thumb_mem.c \
 	core/mmu/mmu.c \
+	core/mmu/mmu_translate.c \
 	core/bus/bus.c \
 	core/bus/bus_map.c \
+	core/bus/bus_access.c \
 	core/bus/bus_phys.c \
 	core/bus/bus_io.c \
+	core/bus/bus_io_word.c \
 	core/bus/bus_timer_io.c \
 	core/irq/irq.c \
 	core/timer/timer.c \
 	core/dma/dma.c \
 	core/ipc/ipc.c \
 	core/gpu/gpu.c \
+	core/gpu/gpu_io.c \
+	core/gpu/gpu_bg.c \
+	core/gpu/gpu_bg_affine.c \
+	core/gpu/gpu_obj.c \
+	core/gpu/gpu_effects.c \
+	core/gpu/gpu_compose.c \
+	core/gpu/gpu_render.c \
 	core/audio/audio.c \
+	core/audio/audio_io.c \
+	core/audio/audio_adpcm.c \
+	core/audio/audio_mix.c \
+	core/audio/audio_resample.c \
 	core/cart/cart.c \
 	core/input/input.c \
+	core/input/touch_spi.c \
 	core/rtc/rtc.c \
 	core/bios/bios.c \
 	core/savestate/savestate.c
@@ -58,9 +73,15 @@ TEST_SOURCES := \
 	tests/thumb_extra_test.c \
 	tests/thumb_closeout_test.c \
 	tests/bus_test.c \
+	tests/mmu_test.c \
 	tests/peripheral_test.c \
 	tests/peripheral_extra_test.c \
 	tests/rom_test.c \
+	tests/input_test.c \
+	tests/audio_test.c \
+	tests/gpu_bg_test.c \
+	tests/gpu_obj_test.c \
+	tests/gpu_mode_test.c \
 	tests/system_test.c \
 	tests/trace_test.c
 CORE_OBJECTS := $(patsubst %.c,$(BUILD_DIR)/%.o,$(CORE_SOURCES))

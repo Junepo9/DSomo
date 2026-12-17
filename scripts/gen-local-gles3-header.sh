@@ -1,28 +1,23 @@
-#ifndef DSOMO_GLES3_HEADERS_H
-#define DSOMO_GLES3_HEADERS_H
+#!/usr/bin/env bash
+# Generate a build-local GLES3 declaration header for local fallback builds
+# whose toolchain lacks the Khronos header. Canonical Gradle/NDK builds and CI
+# always use the real NDK <GLES3/gl3.h>; this file is never committed.
+set -euo pipefail
 
-/*
- * Prefer the real NDK GLES3 headers. A minimal declaration fallback keeps the
- * C++ sources compilable in stripped-down local toolchains that only ship the
- * Android headers without the Khronos GL headers; the runtime still resolves
- * these entry points from the device's libGLESv3.so.
- */
-#if defined(__has_include)
-#if __has_include(<GLES3/gl3.h>)
-#include <GLES3/gl3.h>
-#define DSOMO_HAVE_SYSTEM_GLES3_HEADERS 1
-#endif
-#endif
-
-#ifndef DSOMO_HAVE_SYSTEM_GLES3_HEADERS
-
+if [ "$#" -ne 1 ]; then
+    echo "usage: $0 <include-dir>" >&2
+    exit 2
+fi
+OUT="$1/GLES3/gl3.h"
+mkdir -p "$1/GLES3"
+cat > "$OUT" <<'GL_HEADER'
+#ifndef DSOMO_GENERATED_LOCAL_GLES3_H
+#define DSOMO_GENERATED_LOCAL_GLES3_H
 #include <stddef.h>
 #include <stdint.h>
-
 #ifdef __cplusplus
 extern "C" {
 #endif
-
 typedef unsigned int GLenum;
 typedef unsigned char GLboolean;
 typedef unsigned int GLbitfield;
@@ -30,21 +25,14 @@ typedef void GLvoid;
 typedef signed char GLbyte;
 typedef short GLshort;
 typedef int GLint;
-typedef int GLclampx;
 typedef unsigned char GLubyte;
 typedef unsigned short GLushort;
 typedef unsigned int GLuint;
 typedef int GLsizei;
 typedef float GLfloat;
-typedef float GLclampf;
-typedef double GLdouble;
-typedef double GLclampd;
 typedef char GLchar;
 typedef ptrdiff_t GLintptr;
 typedef ptrdiff_t GLsizeiptr;
-typedef int64_t GLint64;
-typedef uint64_t GLuint64;
-
 #define GL_FALSE 0
 #define GL_TRUE 1
 #define GL_NO_ERROR 0
@@ -70,7 +58,6 @@ typedef uint64_t GLuint64;
 #define GL_LINK_STATUS 0x8B82
 #define GL_INFO_LOG_LENGTH 0x8B84
 #define GL_COLOR_BUFFER_BIT 0x00004000
-
 GLuint glCreateShader(GLenum type);
 void glShaderSource(GLuint shader, GLsizei count,
                     const GLchar *const *string, const GLint *length);
@@ -119,11 +106,9 @@ GLint glGetUniformLocation(GLuint program, const GLchar *name);
 void glUniform1i(GLint location, GLint v0);
 void glUniform2f(GLint location, GLfloat v0, GLfloat v1);
 GLenum glGetError(void);
-
 #ifdef __cplusplus
 }
 #endif
-
-#endif /* DSOMO_HAVE_SYSTEM_GLES3_HEADERS */
-
 #endif
+GL_HEADER
+echo "note: system GLES3 headers unavailable; using generated build-local header" >&2

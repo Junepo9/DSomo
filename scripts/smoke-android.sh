@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# Phase 1 carry-over Phase 0 smoke test: launch the debug shell on a connected
-# device/emulator and require the JNI and GLES3 surface markers under tag
-# "NDS-Emu".
+# Device smoke test: launch the debug shell on a connected device/emulator
+# and require the JNI and GLES3 surface markers under tag "NDS-Emu".
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"

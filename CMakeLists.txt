@@ -33,19 +33,34 @@ set(DSOMO_CORE_SOURCES
     core/cpu/thumb_branch.c
     core/cpu/thumb_mem.c
     core/mmu/mmu.c
+    core/mmu/mmu_translate.c
     core/bus/bus.c
     core/bus/bus_map.c
+    core/bus/bus_access.c
     core/bus/bus_phys.c
     core/bus/bus_io.c
+    core/bus/bus_io_word.c
     core/bus/bus_timer_io.c
     core/irq/irq.c
     core/timer/timer.c
     core/dma/dma.c
     core/ipc/ipc.c
     core/gpu/gpu.c
+    core/gpu/gpu_io.c
+    core/gpu/gpu_bg.c
+    core/gpu/gpu_bg_affine.c
+    core/gpu/gpu_obj.c
+    core/gpu/gpu_effects.c
+    core/gpu/gpu_compose.c
+    core/gpu/gpu_render.c
     core/audio/audio.c
+    core/audio/audio_io.c
+    core/audio/audio_adpcm.c
+    core/audio/audio_mix.c
+    core/audio/audio_resample.c
     core/cart/cart.c
     core/input/input.c
+    core/input/touch_spi.c
     core/rtc/rtc.c
     core/bios/bios.c
     core/savestate/savestate.c
@@ -74,15 +89,20 @@ if(ANDROID)
         android/jni/gl_jni.cpp
         android/gl/gl_renderer.cpp
         android/input/input_queue.cpp
+        android/audio/audio_ring.cpp
+        android/audio/audio_output.cpp
+        android/audio/audio_output_aaudio.cpp
+        android/audio/audio_output_opensl.cpp
     )
     target_include_directories(dsomo PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/android/jni
         ${CMAKE_CURRENT_SOURCE_DIR}/android/gl
-        ${CMAKE_CURRENT_SOURCE_DIR}/android/input)
+        ${CMAKE_CURRENT_SOURCE_DIR}/android/input
+        ${CMAKE_CURRENT_SOURCE_DIR}/android/audio)
     target_compile_options(dsomo PRIVATE
         -Wall -Wextra -Werror -fno-exceptions -fno-rtti -fvisibility=hidden)
     target_compile_definitions(dsomo PRIVATE NDS_LOG_TAG="NDS-Emu")
-    target_link_libraries(dsomo PRIVATE dsomo_core GLESv3 EGL log)
+    target_link_libraries(dsomo PRIVATE dsomo_core GLESv3 EGL log aaudio OpenSLES)
 else()
     set(DSOMO_TEST_SOURCES
         tests/core_test.c
@@ -101,9 +121,15 @@ else()
         tests/thumb_extra_test.c
         tests/thumb_closeout_test.c
         tests/bus_test.c
+        tests/mmu_test.c
         tests/peripheral_test.c
         tests/peripheral_extra_test.c
         tests/rom_test.c
+        tests/input_test.c
+        tests/audio_test.c
+        tests/gpu_bg_test.c
+        tests/gpu_obj_test.c
+        tests/gpu_mode_test.c
         tests/system_test.c
         tests/trace_test.c
     )
@@ -117,6 +143,19 @@ else()
         endif()
         add_test(NAME core_test COMMAND core_test)
         add_test(NAME core_trace_timing COMMAND core_test --trace-timing)
+        add_executable(dsomo_queue_test
+            tests/android_queues_test.cpp
+            android/audio/audio_ring.cpp
+            android/input/input_queue.cpp
+        )
+        target_include_directories(dsomo_queue_test PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/android/audio
+            ${CMAKE_CURRENT_SOURCE_DIR}/android/input)
+        if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+            target_compile_options(dsomo_queue_test PRIVATE
+                -Wall -Wextra -Wpedantic -Werror)
+        endif()
+        add_test(NAME dsomo_queue_test COMMAND dsomo_queue_test)
     endif()
     if(DSOMO_BUILD_BENCH)
         add_executable(core_bench bench/core_bench.c)

@@ -32,9 +32,30 @@ typedef struct nds_input_t {
     uint8_t touch_down;
 } nds_input_t;
 
+/* SPI touchscreen controller state (ARM7 AUXSPI at 0x040001C0). */
+typedef struct nds_touch_spi_t {
+    uint16_t control;
+    uint8_t data;
+    uint8_t reply_bits;
+    uint8_t reply_index;
+    uint8_t reserved;
+    uint16_t reply_value;
+} nds_touch_spi_t;
+
 void nds_input_reset(nds_input_t *input);
 void nds_input_set_state(nds_input_t *input, uint32_t keys, uint16_t touch_x,
                          uint16_t touch_y, uint8_t touch_down);
+
+/* EXTKEYIN 0x04000136: X/Y, debug, /PENIRQ and hinge bits. */
+uint8_t nds_input_extkeyin(const nds_input_t *input);
+
+/* TSC2046 touchscreen controller over SPI device select 2. */
+void nds_touch_spi_reset(nds_touch_spi_t *spi);
+uint16_t nds_touch_spi_read_control(const nds_touch_spi_t *spi);
+uint8_t nds_touch_spi_read_data(const nds_touch_spi_t *spi);
+void nds_touch_spi_write_control(nds_touch_spi_t *spi, uint16_t value);
+void nds_touch_spi_write_data(nds_touch_spi_t *spi, const nds_input_t *input,
+                              uint8_t value);
 
 
 #ifdef __cplusplus

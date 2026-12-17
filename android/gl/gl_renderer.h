@@ -3,7 +3,7 @@
 
 #include <cstdint>
 
-#include "gles3_headers.h"
+#include <GLES3/gl3.h>
 
 namespace dsomo {
 
