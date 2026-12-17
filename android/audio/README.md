@@ -24,5 +24,11 @@ silently rather than failing startup.
 The target is end-to-end low-latency playback under 30 ms on mid-range
 hardware; the ring caps buffered look-ahead at ~43 ms worst case while normal
 steady-state occupancy is roughly one video frame (~16.7 ms) plus the device
-burst buffer. On-device latency measurement remains pending until a device is
-available.
+burst buffer. On-device latency and underrun measurement remains pending until
+a device is available.
+
+## Host-side queue test
+
+`tests/android_queues_test.cpp` exercises the C++ ring and input queue without
+Android headers. It is built by CMake as `dsomo_queue_test` (registered with
+CTest) and can be compiled directly on hosts with a C++17 compiler.
