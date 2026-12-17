@@ -10,6 +10,10 @@ extern "C" {
 struct nds_t;
 
 int nds_bus_is_io(uint32_t addr);
+uint8_t *nds_bus_phys_ptr(struct nds_t *nds, int is_arm9, uint32_t addr);
+uint32_t nds_bus_io_read_word(struct nds_t *nds, int is_arm9, uint32_t off);
+void nds_bus_io_write_word(struct nds_t *nds, int is_arm9, uint32_t off,
+                           uint32_t value);
 uint8_t *nds_bus_mem_ptr(struct nds_t *nds, int is_arm9, uint32_t addr,
                          int phys);
 uint32_t nds_bus_timer_read(struct nds_t *nds, int arm9, uint32_t off,

@@ -36,8 +36,10 @@ set(DSOMO_CORE_SOURCES
     core/mmu/mmu_translate.c
     core/bus/bus.c
     core/bus/bus_map.c
+    core/bus/bus_access.c
     core/bus/bus_phys.c
     core/bus/bus_io.c
+    core/bus/bus_io_word.c
     core/bus/bus_timer_io.c
     core/irq/irq.c
     core/timer/timer.c
